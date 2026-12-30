@@ -1,0 +1,9 @@
+{
+  "name": "AriaPulse Vocal Studio",
+  "short_name": "AriaPulse",
+  "description": "Local-first interactive vocal training studio with real-time pitch visualization and virtual accompaniment.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0D1220",
+  "theme_color": "#0D1220"
+}
