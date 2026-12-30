@@ -1,9 +1,16 @@
 {
-  "name": "AriaPulse Vocal Studio",
+  "name": "AriaPulse Vocal & Riyaaz Studio",
   "short_name": "AriaPulse",
-  "description": "Local-first interactive vocal training studio with real-time pitch visualization and virtual accompaniment.",
+  "description": "Installable riyaaz and vocal training PWA with live pitch tracking, real vocal range measurement, Sa Re Ga Ma / Do Re Mi demo voice, tanpura drone, and local-first progress tracking.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0D1220",
-  "theme_color": "#0D1220"
+  "orientation": "any",
+  "background_color": "#090E1C",
+  "theme_color": "#090E1C",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }
