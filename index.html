@@ -2,31 +2,36 @@
 <html lang="en" data-theme="midnight">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AriaPulse Vocal Studio — Live AI Pitch &amp; Practice Studio</title>
-<meta name="theme-color" content="#0B1020" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AriaPulse — Vocal &amp; Riyaaz Studio</title>
+<meta name="description" content="Installable riyaaz and vocal training PWA with real-time pitch tracking, accurate vocal range measurement, Sa Re Ga Ma / Do Re Mi demo voice, tanpura drone, and local-first progress tracking." />
+<meta name="theme-color" content="#090E1C" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
 <style>
   :root, [data-theme="midnight"] {
-    --bg: #090E1C;
-    --bg-2: #11182C;
-    --card: #161F36;
-    --card-2: #1D2845;
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(229, 178, 76, 0.45);
+    --bg: #080D1A;
+    --bg-2: #10172A;
+    --card: #141D33;
+    --card-2: #1B2642;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(232, 184, 78, 0.45);
     --accent: #E8B84E;
-    --accent-2: #F5D07A;
+    --accent-2: #F7D786;
     --accent-soft: rgba(232, 184, 78, 0.14);
     --blue: #5B8DEF;
     --mint: #34D399;
-    --mint-soft: rgba(52, 211, 153, 0.15);
+    --mint-soft: rgba(52, 211, 153, 0.14);
     --warn: #FBBF24;
     --danger: #F87171;
     --text: #F8FAFC;
     --text-2: #B0BCD4;
     --muted: #6E7B98;
-    --nav-bg: rgba(9, 14, 28, 0.86);
+    --nav-bg: rgba(8, 13, 26, 0.88);
     --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-    --canvas-bg: #070B16;
+    --canvas-bg: #060A15;
     --radius: 16px;
   }
   [data-theme="dark"] {
@@ -37,7 +42,7 @@
     --bg: #080E22; --bg-2: rgba(255,255,255,0.04); --card: rgba(255,255,255,0.06);
     --card-2: rgba(255,255,255,0.1); --border: rgba(255,255,255,0.14);
     --accent: #34D399; --accent-2: #6EE7B7; --accent-soft: rgba(52,211,153,0.16);
-    --nav-bg: rgba(8,14,34,0.72); --canvas-bg: rgba(5,9,22,0.85);
+    --nav-bg: rgba(8,14,34,0.74); --canvas-bg: rgba(5,9,22,0.88);
   }
   [data-theme="calm"] {
     --bg: #141920; --bg-2: #1A212A; --card: #202934; --card-2: #273240;
@@ -50,32 +55,27 @@
     --accent: #C58B1B; --accent-2: #E0A83B; --accent-soft: rgba(197,139,27,0.12);
     --blue: #2F66D0; --mint: #059669; --mint-soft: rgba(5,150,105,0.12);
     --text: #0F172A; --text-2: #475569; --muted: #64748B;
-    --nav-bg: rgba(243,246,252,0.9); --canvas-bg: #0D1426;
-    --shadow: 0 12px 28px rgba(15,23,42,0.08);
+    --nav-bg: rgba(243,246,252,0.92); --canvas-bg: #0B1224;
+    --shadow: 0 10px 26px rgba(15,23,42,0.07);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    overflow-x: hidden;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
   }
   body::before {
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
     background:
-      radial-gradient(ellipse 65% 45% at 18% 0%, rgba(91, 141, 239, 0.14), transparent 60%),
-      radial-gradient(ellipse 55% 40% at 85% 10%, rgba(232, 184, 78, 0.10), transparent 60%);
+      radial-gradient(ellipse 65% 45% at 15% 0%, rgba(91, 141, 239, 0.12), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 85% 5%, rgba(232, 184, 78, 0.09), transparent 60%);
   }
-  [data-theme="light"] body::before { opacity: 0.45; }
+  [data-theme="light"] body::before { opacity: 0.35; }
   .tabular { font-variant-numeric: tabular-nums; }
   button, input, select { font-family: inherit; color: inherit; }
   button { cursor: pointer; border: none; background: none; }
 
-  /* Toast notifications */
   .toast-wrap {
     position: fixed; bottom: 20px; right: 20px; z-index: 200;
     display: flex; flex-direction: column; gap: 8px; pointer-events: none;
@@ -83,37 +83,29 @@
   .toast {
     padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
     background: var(--card-2); color: var(--text); border: 1px solid var(--border-strong);
-    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
-    animation: slideUp 0.22s ease;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45); animation: slideUp 0.2s ease;
   }
-  @keyframes slideUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes slideUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
 
-  /* Topbar */
+  /* Persistent Topbar */
   .topbar {
     position: sticky; top: 0; z-index: 40;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 12px 24px;
-    background: var(--nav-bg); backdrop-filter: blur(14px);
+    padding: 11px 22px; background: var(--nav-bg); backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
   }
   .brand { display: flex; align-items: center; gap: 10px; text-align: left; }
-  .brand-icon {
-    width: 36px; height: 36px; border-radius: 11px;
-    background: linear-gradient(135deg, var(--accent-2), var(--accent), #C97A1E);
-    display: grid; place-items: center; color: #0B1020; font-weight: 900; font-size: 17px;
-    box-shadow: 0 6px 18px rgba(232,184,78,0.3);
-  }
+  .brand-logo { width: 34px; height: 34px; border-radius: 10px; display: block; box-shadow: 0 6px 16px rgba(232,184,78,0.25); }
   .brand-name { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; }
   .brand-sub { font-size: 11px; color: var(--muted); display: block; margin-top: -2px; }
 
   .nav-tabs {
-    display: flex; align-items: center; gap: 3px;
-    background: var(--bg-2); padding: 4px; border-radius: 999px;
-    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 2px;
+    background: var(--bg-2); padding: 4px; border-radius: 999px; border: 1px solid var(--border);
   }
   .nav-tab {
-    padding: 7px 15px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    color: var(--text-2); transition: all 0.16s ease; white-space: nowrap;
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    color: var(--text-2); transition: all 0.15s ease; white-space: nowrap;
   }
   .nav-tab:hover { color: var(--text); }
   .nav-tab.active {
@@ -124,31 +116,31 @@
 
   .utilities { display: flex; align-items: center; gap: 8px; }
   .pill-btn {
-    display: inline-flex; align-items: center; gap: 7px;
+    display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
     background: var(--card); border: 1px solid var(--border); color: var(--text-2);
-    transition: all 0.15s ease;
+    transition: all 0.14s ease; white-space: nowrap;
   }
-  .pill-btn:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
+  .pill-btn:hover { border-color: var(--accent); color: var(--text); }
   .pill-btn.live { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
   .pill-btn.demo { border-color: var(--blue); color: var(--blue); background: rgba(91,141,239,0.14); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-  .pill-btn.live .dot { background: var(--mint); box-shadow: 0 0 10px var(--mint); animation: pulse 1.4s infinite; }
-  .pill-btn.demo .dot { background: var(--blue); box-shadow: 0 0 10px var(--blue); animation: pulse 1.6s infinite; }
+  .pill-btn.live .dot { background: var(--mint); box-shadow: 0 0 10px var(--mint); animation: pulse 1.3s infinite; }
+  .pill-btn.demo .dot { background: var(--blue); box-shadow: 0 0 10px var(--blue); animation: pulse 1.5s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.25); } }
 
   /* Layout */
-  .container { max-width: 1260px; margin: 0 auto; padding: 22px 24px 60px; }
-  .page { display: none; animation: fadeIn 0.22s ease; }
+  .container { max-width: 1220px; margin: 0 auto; padding: 22px 24px 64px; }
+  .page { display: none; animation: fadeIn 0.2s ease; }
   .page.active { display: block; }
-  @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(5px); } to { opacity:1; transform: translateY(0); } }
 
   .card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
     backdrop-filter: blur(12px);
-    transition: border-color 0.16s ease, transform 0.16s ease;
   }
+  .card.interactive { transition: border-color 0.15s, transform 0.15s; cursor: pointer; }
   .card.interactive:hover { border-color: var(--border-strong); transform: translateY(-2px); }
 
   .btn-primary {
@@ -161,14 +153,11 @@
   }
   [data-theme="light"] .btn-primary { color: #FFFFFF; }
   .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
-  .btn-primary:active { transform: scale(0.98); }
-
   .btn-secondary {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     padding: 9px 14px; border-radius: 11px;
     background: var(--bg-2); border: 1px solid var(--border);
-    color: var(--text); font-size: 13px; font-weight: 600;
-    transition: all 0.14s ease;
+    color: var(--text); font-size: 13px; font-weight: 600; transition: all 0.14s ease;
   }
   .btn-secondary:hover { border-color: var(--accent); background: var(--card-2); }
   .btn-secondary.active-state { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
@@ -188,38 +177,45 @@
   .badge.mint { background: var(--mint-soft); color: var(--mint); }
   .badge.blue { background: rgba(91,141,239,0.16); color: var(--blue); }
 
-  .hero-grid { display: grid; grid-template-columns: 0.92fr 1.38fr; gap: 20px; margin-bottom: 20px; }
+  .hero-stack { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 20px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-
-  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .muted { color: var(--muted); font-size: 13px; }
   .text-2 { color: var(--text-2); font-size: 14px; }
 
-  /* Pitch Visualizer & Tuning Gauge */
+  /* Pitch Stage */
+  .stage-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .chip {
+    padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); transition: all 0.14s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
   .pitch-wrap {
     position: relative; border-radius: 14px; overflow: hidden;
     border: 1px solid var(--border); background: var(--canvas-bg);
   }
-  canvas.pitch-canvas { width: 100%; height: 280px; display: block; }
+  canvas.pitch-canvas { width: 100%; height: 290px; display: block; }
   .pitch-hud {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
     padding: 12px 16px; background: var(--bg-2); border-top: 1px solid var(--border);
   }
   .readout { display: flex; align-items: center; gap: 14px; }
-  .readout-note { font-size: 28px; font-weight: 900; color: var(--accent); min-width: 58px; line-height: 1; }
+  .readout-note { font-size: 30px; font-weight: 900; color: var(--accent); min-width: 64px; line-height: 1; }
   .readout-meta { font-size: 12px; color: var(--text-2); }
-
-  .tuner-bar-wrap { flex: 1; min-width: 170px; max-width: 280px; }
+  .tuner-bar-wrap { flex: 1; min-width: 170px; max-width: 300px; }
   .tuner-track {
     position: relative; height: 8px; border-radius: 999px;
-    background: linear-gradient(90deg, rgba(248,113,113,0.45), rgba(52,211,153,0.75) 45%, rgba(52,211,153,0.75) 55%, rgba(251,191,36,0.5));
+    background: linear-gradient(90deg, rgba(248,113,113,0.5), rgba(52,211,153,0.85) 45%, rgba(52,211,153,0.85) 55%, rgba(251,191,36,0.55));
   }
   .tuner-needle {
     position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px;
     background: #FFFFFF; box-shadow: 0 0 8px rgba(255,255,255,0.9);
-    left: 50%; transform: translateX(-50%); transition: left 0.08s linear;
+    left: 50%; transform: translateX(-50%); transition: left 0.06s linear;
   }
   .tuner-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 4px; }
 
@@ -227,7 +223,7 @@
   .routine-item {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 11px 13px; border-radius: 12px; background: var(--bg-2);
-    border: 1px solid var(--border); margin-bottom: 8px; transition: all 0.14s ease;
+    border: 1px solid var(--border); margin-bottom: 8px; transition: border-color 0.14s;
   }
   .routine-item:hover { border-color: var(--border-strong); }
   .routine-item.done { opacity: 0.72; border-color: rgba(52,211,153,0.38); }
@@ -235,16 +231,16 @@
   .check-circle {
     width: 22px; height: 22px; border-radius: 50%;
     border: 2px solid var(--muted); display: grid; place-items: center;
-    flex-shrink: 0; font-size: 12px; color: transparent; transition: all 0.15s;
+    flex-shrink: 0; font-size: 12px; color: transparent;
   }
   .routine-item.done .check-circle { background: var(--mint); border-color: var(--mint); color: #0B1020; font-weight: 900; }
   .progress-bar { height: 7px; border-radius: 999px; background: var(--bg-2); overflow: hidden; margin: 10px 0 14px; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--mint)); transition: width 0.3s ease; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--mint)); transition: width 0.25s ease; }
 
-  /* Keyboard with real black keys */
+  /* Keyboard */
   .keyboard-scroll { overflow-x: auto; padding-bottom: 6px; }
   .keyboard {
-    position: relative; display: flex; height: 170px; min-width: 680px;
+    position: relative; display: flex; height: 168px; min-width: 680px;
     background: #0A0F1E; border-radius: 12px; padding: 8px; border: 1px solid var(--border);
     gap: 3px; user-select: none;
   }
@@ -253,66 +249,41 @@
     border-radius: 0 0 9px 9px; border: 1px solid #CBD5E1;
     display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
     padding-bottom: 10px; font-size: 11px; font-weight: 800; position: relative;
-    transition: transform 0.05s, background 0.06s;
   }
-  .key-white:hover { background: linear-gradient(180deg, #FFFDF5, #FCEFD0); }
-  .key-white.pressed {
-    background: linear-gradient(180deg, var(--accent-2), var(--accent));
-    color: #0B1020; transform: translateY(2px);
-  }
+  .key-white.pressed { background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #0B1020; transform: translateY(2px); }
   .key-white small { font-size: 9px; color: #64748B; font-weight: 600; margin-top: 2px; }
   .key-black {
-    position: absolute; top: 8px; width: 32px; height: 98px;
+    position: absolute; top: 8px; width: 32px; height: 96px;
     background: linear-gradient(180deg, #27324A, #0F172A); color: #CBD5E1;
     border: 1px solid #020617; border-radius: 0 0 7px 7px; z-index: 4;
     display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px;
     font-size: 9px; font-weight: 700; transform: translateX(-50%);
-    box-shadow: 0 6px 12px rgba(0,0,0,0.45);
   }
   .key-black.pressed { background: linear-gradient(180deg, #7BA6FF, var(--blue)); color: #FFFFFF; }
 
-  /* Beat LEDs */
   .beat-leds { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
   .beat-led {
     width: 34px; height: 34px; border-radius: 10px;
     display: grid; place-items: center; font-size: 12px; font-weight: 800;
     background: var(--bg-2); border: 1px solid var(--border); color: var(--muted);
-    transition: all 0.08s ease;
   }
   .beat-led.accent-beat { border-color: var(--blue); }
-  .beat-led.active {
-    background: var(--accent); color: #0B1020; border-color: var(--accent);
-    transform: scale(1.1); box-shadow: 0 0 14px rgba(232,184,78,0.55);
-  }
+  .beat-led.active { background: var(--accent); color: #0B1020; border-color: var(--accent); transform: scale(1.1); box-shadow: 0 0 14px rgba(232,184,78,0.5); }
 
-  /* Filters / Search */
   .filter-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: var(--card); border: 1px solid var(--border); color: var(--text-2);
-    transition: all 0.14s;
-  }
-  .chip:hover { border-color: var(--accent); }
-  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .search-input {
     padding: 8px 14px; border-radius: 999px; font-size: 13px;
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    min-width: 240px; outline: none;
+    background: var(--card); border: 1px solid var(--border); color: var(--text); min-width: 240px; outline: none;
   }
   .search-input:focus { border-color: var(--accent); }
 
-  /* Progress Subtabs */
   .subtabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-  .subtab {
-    padding: 9px 16px; font-size: 13px; font-weight: 700; color: var(--muted);
-    border-bottom: 2px solid transparent; margin-bottom: -1px;
-  }
+  .subtab { padding: 9px 16px; font-size: 13px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .subtab.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .kpi-val { font-size: 30px; font-weight: 900; letter-spacing: -0.025em; margin-top: 4px; }
+  .kpi-val { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; margin-top: 4px; }
   .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 
-  /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 100;
     background: rgba(4, 7, 15, 0.76); backdrop-filter: blur(8px);
@@ -326,18 +297,12 @@
   }
   .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .close-btn { width: 32px; height: 32px; border-radius: 9px; background: var(--bg-2); color: var(--text-2); font-size: 18px; }
-  .close-btn:hover { color: var(--text); background: var(--card-2); }
+  .close-btn:hover { color: var(--text); }
 
-  input[type="range"] { accent-color: var(--accent); width: 100%; cursor: pointer; }
-  select.field {
-    width: 100%; padding: 9px 12px; border-radius: 10px;
-    background: var(--bg-2); border: 1px solid var(--border); color: var(--text); font-size: 13px;
-  }
+  input[type="range"] { accent-color: var(--accent); width: 100%; }
+  select.field { width: 100%; padding: 9px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text); font-size: 13px; }
   .theme-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  .theme-swatch {
-    padding: 12px 8px; border-radius: 12px; border: 2px solid var(--border);
-    text-align: center; font-size: 12px; font-weight: 700; background: var(--bg-2);
-  }
+  .theme-swatch { padding: 12px 8px; border-radius: 12px; border: 2px solid var(--border); text-align: center; font-size: 12px; font-weight: 700; background: var(--bg-2); }
   .theme-swatch.active { border-color: var(--accent); color: var(--accent); }
   .swatch-dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 6px; border: 1px solid rgba(255,255,255,0.2); }
 
@@ -351,15 +316,70 @@
   .step-dot { flex: 1; height: 6px; border-radius: 999px; background: var(--bg-2); }
   .step-dot.done { background: var(--mint); }
   .step-dot.active { background: var(--accent); }
-
   .meter-bar { height: 10px; border-radius: 999px; background: var(--bg-2); overflow: hidden; margin: 10px 0; border: 1px solid var(--border); }
   .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--mint), var(--accent)); transition: width 0.08s linear; }
 
-  @media (max-width: 980px) {
-    .hero-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-    .topbar { flex-wrap: wrap; padding: 10px 14px; }
-    .nav-tabs { order: 3; width: 100%; overflow-x: auto; }
+  /* Mobile Bottom Navigation (shown only on phone) */
+  .mobile-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: var(--nav-bg); backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-around; align-items: center;
+  }
+  .mobile-nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 2px; border-radius: 10px;
+    font-size: 10.5px; font-weight: 700; color: var(--muted);
+    transition: color 0.14s, background 0.14s;
+  }
+  .mobile-nav-btn .m-icon { font-size: 16px; line-height: 1.1; }
+  .mobile-nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+  /* iPad / Tablet (641px - 1024px) */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .container { padding: 18px 18px 48px; }
+    .topbar { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
+    .nav-tabs { order: 3; width: 100%; justify-content: center; }
+    .nav-tab { padding: 8px 18px; }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .theme-swatches { grid-template-columns: repeat(3, 1fr); }
+    canvas.pitch-canvas { height: 250px; }
+  }
+
+  /* Phone (<= 640px) */
+  @media (max-width: 640px) {
+    .container { padding: 14px 12px calc(86px + env(safe-area-inset-bottom)); }
+    .topbar { padding: 10px 12px; gap: 8px; flex-wrap: nowrap; }
+    .topbar .nav-tabs { display: none; }
+    .brand-sub { display: none; }
+    .brand-logo { width: 30px; height: 30px; }
+    .brand-name { font-size: 14px; }
+    .utilities { gap: 5px; }
+    .pill-btn { padding: 6px 9px; font-size: 11px; }
+    #installBtn { display: none; }
+    .mobile-nav { display: flex; }
+
+    h1 { font-size: 23px !important; }
+    .card { padding: 14px; border-radius: 14px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 12px; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-val { font-size: 22px; }
     .theme-swatches { grid-template-columns: repeat(2, 1fr); }
+    .search-input { min-width: 0; width: 100%; }
+    .stage-header { gap: 8px; }
+    .demo-pills { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .demo-pills .chip { flex-shrink: 0; }
+    canvas.pitch-canvas { height: 215px; }
+    .pitch-hud { padding: 10px 12px; gap: 10px; }
+    .readout-note { font-size: 24px; min-width: 48px; }
+    .tuner-bar-wrap { min-width: 100%; max-width: 100%; order: 3; }
+    .btn-primary, .btn-secondary { min-height: 40px; }
+    .btn-sm { min-height: 36px; }
+    .modal { padding: 18px; border-radius: 16px; }
   }
 </style>
 </head>
@@ -367,33 +387,31 @@
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<!-- Top Navigation -->
 <header class="topbar">
   <button class="brand" onclick="switchPage('home')">
-    <div class="brand-icon">A</div>
+    <img src="./icon.svg" alt="AriaPulse" class="brand-logo" />
     <div>
       <span class="brand-name">AriaPulse</span>
-      <span class="brand-sub">Vocal Studio</span>
+      <span class="brand-sub">Riyaaz &amp; Vocal Studio</span>
     </div>
   </button>
 
   <nav class="nav-tabs" role="tablist">
     <button class="nav-tab active" data-page="home" onclick="switchPage('home')">Home</button>
-    <button class="nav-tab" data-page="practice" onclick="switchPage('practice')">Practice</button>
-    <button class="nav-tab" data-page="jam" onclick="switchPage('jam')">Accompaniment</button>
+    <button class="nav-tab" data-page="practice" onclick="switchPage('practice')">Riyaaz</button>
+    <button class="nav-tab" data-page="jam" onclick="switchPage('jam')">Jam</button>
     <button class="nav-tab" data-page="progress" onclick="switchPage('progress')">Progress</button>
-    <button class="nav-tab" data-page="studio" onclick="switchPage('studio')">My Studio</button>
+    <button class="nav-tab" data-page="studio" onclick="switchPage('studio')">Studio</button>
   </nav>
 
   <div class="utilities">
     <button id="micStatusBtn" class="pill-btn" onclick="toggleMic()">
       <span class="dot"></span><span id="micStatusLabel">Mic Off</span>
     </button>
-    <button class="pill-btn tabular" onclick="openModal('keyModal')">
-      Root: <strong id="navRootLabel" style="color:var(--accent)">C4</strong>
+    <button class="pill-btn tabular" onclick="openModal('keyModal')" title="Change base note / Sa">
+      Sa / Root: <strong id="navRootLabel" style="color:var(--accent)">C4</strong>
     </button>
-    <button class="pill-btn" onclick="openModal('helpModal')" title="Vocal Safety & Mic Setup">?</button>
-    <button class="pill-btn" id="profileBtn" onclick="openModal('signInModal')">Profile</button>
+    <button class="pill-btn" id="installBtn" onclick="triggerInstall()" title="Install AriaPulse as an app">⬇ Install</button>
   </div>
 </header>
 
@@ -401,91 +419,72 @@
 
   <!-- ==================== HOME ==================== -->
   <section id="page-home" class="page active">
-    <div class="hero-grid">
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
-        <div>
-          <span class="badge tabular" id="homeStreakBadge">🔥 5-Day Streak • Live Local Studio</span>
-          <h1 style="font-size:32px;font-weight:900;letter-spacing:-0.03em;margin-top:12px;line-height:1.15;">
-            Welcome back, <span id="greetingName">Singer</span>.<br>
-            <span style="color:var(--accent)">Lock onto every note.</span>
-          </h1>
-          <p class="text-2" style="margin-top:10px;">
-            Anchored to <strong id="heroRootText">C4</strong> (<span id="heroRangeText" class="tabular">G3–E5</span>). Use your live microphone for real pitch tracking, or press <strong>Demo Voice</strong> to practice visually right now.
-          </p>
+    <!-- Clean, Focused Header Strip -->
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
+      <div>
+        <span class="badge tabular" id="homeStreakBadge">🔥 5-Day Streak • Local-First PWA</span>
+        <h1 style="font-size:28px;font-weight:900;letter-spacing:-0.025em;margin-top:8px;line-height:1.18;">
+          Practice <span style="color:var(--accent)">in tune</span>, every day.
+        </h1>
+        <p class="muted" style="margin-top:4px;">
+          Base note: <strong id="heroRootText" style="color:var(--text)">C4</strong> • Natural range: <strong id="heroRangeText" style="color:var(--text)" class="tabular">Not measured yet</strong> • A4 = <span id="heroA4" class="tabular">440</span> Hz
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="openCoachWizard()">🎯 Measure My Voice (Real)</button>
+        <button class="btn-secondary" onclick="toggleMic()">🎤 Live Mic</button>
+      </div>
+    </div>
+
+    <!-- Primary Live Pitch Stage -->
+    <div class="card" style="padding:16px;margin-bottom:20px;">
+      <div class="stage-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="font-size:15px;">Live Pitch Stage</strong>
+          <span class="badge mint" id="targetLabelBadge">Sa Re Ga Ma (Sargam)</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn-primary" onclick="startGuidedPractice()">▶ Start Today's Practice</button>
-          <button class="btn-secondary" onclick="toggleMic()">🎤 Live Mic</button>
-          <button class="btn-secondary" onclick="openCoachWizard()">AI Voice Check</button>
-        </div>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;" class="muted tabular">
-          <span>A4 = <strong id="heroA4" style="color:var(--text)">440</strong> Hz</span>
-          <span>•</span>
-          <span>Notation: <strong id="heroNotation" style="color:var(--text)">Western</strong></span>
-          <span>•</span>
-          <span>Tolerance: <strong id="heroTol" style="color:var(--mint)">±30¢</strong></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-secondary btn-sm" id="playDemoVoiceBtn" onclick="playSingingDemo()">▶ Demo Voice</button>
+          <button class="btn-secondary btn-sm" id="followDemoBtn" onclick="toggleDemoFollow()">🎵 Auto-Sing Line</button>
+          <button class="btn-secondary btn-sm" id="recordTakeBtn" onclick="toggleRecordTake()">● Record Take</button>
         </div>
       </div>
 
-      <!-- Upgraded Live Pitch Visualizer -->
-      <div class="card" style="padding:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <strong style="font-size:14px;">Live Pitch Stage</strong>
-            <span class="badge mint" id="targetLabelBadge">Five-Note Major Warm-Up</span>
+      <!-- Quick Singing Demo Presets -->
+      <div class="demo-pills">
+        <span class="muted" style="font-size:12px;margin-right:4px;">Demo Patterns:</span>
+        <button class="chip active" data-preset="sargam" onclick="selectPreset('sargam')">Sa Re Ga Ma</button>
+        <button class="chip" data-preset="solfege" onclick="selectPreset('solfege')">Do Re Mi</button>
+        <button class="chip" data-preset="alankar" onclick="selectPreset('alankar')">Alankar (Sa Re Ga)</button>
+        <button class="chip" data-preset="western" onclick="selectPreset('western')">C D E Scale</button>
+      </div>
+
+      <div class="pitch-wrap">
+        <canvas id="homePitchCanvas" class="pitch-canvas" width="1100" height="290"></canvas>
+        <div class="pitch-hud">
+          <div class="readout">
+            <div class="readout-note tabular" id="readoutNote">--</div>
+            <div class="readout-meta tabular">
+              <div id="readoutHz">0.0 Hz</div>
+              <div id="readoutCents">Waiting for voice…</div>
+            </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn-secondary btn-sm" id="playGuideBtn" onclick="playGuideWithCursor()">🔊 Play Guide</button>
-            <button class="btn-secondary btn-sm" id="demoBtnHome" onclick="toggleDemoMode()">🎵 Demo Voice</button>
-            <button class="btn-secondary btn-sm" id="recordTakeBtn" onclick="toggleRecordTake()">● Record Take</button>
+          <div class="tuner-bar-wrap">
+            <div class="tuner-track"><div class="tuner-needle" id="tunerNeedle"></div></div>
+            <div class="tuner-labels"><span>Flat (-50¢)</span><span style="color:var(--mint);font-weight:700;">In Tune</span><span>Sharp (+50¢)</span></div>
           </div>
-        </div>
-        <div class="pitch-wrap">
-          <canvas id="homePitchCanvas" class="pitch-canvas" width="800" height="280"></canvas>
-          <div class="pitch-hud">
-            <div class="readout">
-              <div class="readout-note tabular" id="readoutNote">--</div>
-              <div class="readout-meta tabular">
-                <div id="readoutHz">0.0 Hz</div>
-                <div id="readoutCents">Waiting for voice…</div>
-              </div>
-            </div>
-            <div class="tuner-bar-wrap">
-              <div class="tuner-track"><div class="tuner-needle" id="tunerNeedle"></div></div>
-              <div class="tuner-labels"><span>Flat (-50¢)</span><span style="color:var(--mint);font-weight:700;">In Tune</span><span>Sharp (+50¢)</span></div>
-            </div>
-            <div class="readout-meta tabular" style="text-align:right;">
-              Accuracy<br><strong id="readoutAcc" style="color:var(--mint);font-size:18px;">0%</strong>
-            </div>
+          <div class="readout-meta tabular" style="text-align:right;">
+            Accuracy<br><strong id="readoutAcc" style="color:var(--mint);font-size:18px;">0%</strong>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Action Cards -->
-    <div class="grid-3">
-      <button class="card interactive" style="text-align:left;" onclick="openModal('coachHubModal')">
-        <span class="badge">4-Mode Hub</span>
-        <h3 style="margin-top:8px;font-size:16px;">AI Voice Coach</h3>
-        <p class="muted" style="margin-top:4px;">Run the 4-step Quick Voice Check to measure your room noise, root key, and range.</p>
-      </button>
-      <button class="card interactive" style="text-align:left;" onclick="openModal('levelTestModal')">
-        <span class="badge mint">Certificate</span>
-        <h3 style="margin-top:8px;font-size:16px;">5-Minute Level Test</h3>
-        <p class="muted" style="margin-top:4px;">View and download your personalized, name-stamped vocal progress certificate.</p>
-      </button>
-      <button class="card interactive" style="text-align:left;" onclick="openModal('handbookModal')">
-        <span class="badge blue">Guide</span>
-        <h3 style="margin-top:8px;font-size:16px;">Interactive Vocal Handbook</h3>
-        <p class="muted" style="margin-top:4px;">Practical coaching notes on breath support, vowel placement, and safe cool-downs.</p>
-      </button>
-    </div>
-
-    <!-- Routine + Real Audio-to-Notation -->
-    <div class="hero-grid">
+    <!-- Clean 2-Column Workspace: Today's Riyaaz + Quick Tools -->
+    <div class="grid-2">
       <div class="card">
         <div class="section-title">
-          <span>Today's Guided Routine</span>
+          <span>Today's Riyaaz Routine</span>
           <span class="muted tabular" id="routineSummary">0 / 6 done • 23 min</span>
         </div>
         <div class="progress-bar"><div class="progress-fill" id="routineFill" style="width:0%"></div></div>
@@ -495,70 +494,63 @@
       <div style="display:flex;flex-direction:column;gap:16px;">
         <div class="card">
           <div class="section-title">
-            <span>Audio-to-Notation Extractor</span>
-            <span class="badge">Real Web Audio Decoder</span>
+            <span>How Accuracy Works</span>
+            <span class="badge blue">No Fake Range</span>
           </div>
-          <p class="muted" style="margin-bottom:12px;">Upload any short vocal clip (WAV/MP3/M4A) to decode its real pitch contour in your browser, or run a live sample phrase.</p>
+          <p class="text-2" style="font-size:13px;margin-bottom:10px;">
+            AriaPulse does <strong>not</strong> use a hardcoded vocal range. Until you run <strong>Measure My Voice</strong> with your live microphone, your range displays as <em>Not measured yet</em>.
+          </p>
+          <p class="muted" style="font-size:12px;">
+            Pitch tracking uses normalized autocorrelation + parabolic interpolation in your browser, smoothed with a 3-frame median filter to stop octave jumps. Zero audio leaves your device.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Audio-to-Notation Decoder</span>
+            <span class="badge">Client-Side</span>
+          </div>
+          <p class="muted" style="margin-bottom:10px;font-size:12px;">Upload a short solo vocal clip (WAV/MP3/M4A) to extract its real pitch sequence locally.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <label class="btn-secondary btn-sm" style="cursor:pointer;">
-              📁 Upload Audio Clip
+              📁 Upload Audio
               <input type="file" accept="audio/*" style="display:none" onchange="handleAudioUpload(this)" />
             </label>
-            <button class="btn-primary btn-sm" onclick="extractSampleMelody()">▶ Analyze Sample Phrase</button>
+            <button class="btn-secondary btn-sm" onclick="extractSampleMelody()">Analyze Demo Phrase</button>
           </div>
-          <div id="notationOutput" style="margin-top:12px;padding:12px;border-radius:10px;background:var(--bg-2);border:1px solid var(--border);font-size:13px;color:var(--text-2);min-height:52px;">
-            Quantized note sequence will appear here.
-          </div>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg, var(--card), rgba(232,184,78,0.14));border-color:var(--border-strong);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div>
-              <span class="badge">Live 1-on-1 Coaching</span>
-              <h3 style="margin-top:6px;font-size:15px;">Want human feedback on your tone?</h3>
-              <p class="muted" style="margin-top:2px;">Book a 20-minute trial lesson with a vetted vocal instructor.</p>
-            </div>
-            <button class="btn-primary btn-sm" onclick="openModal('coachingModal')">Book Trial</button>
+          <div id="notationOutput" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg-2);border:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            Extracted notes will appear here.
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Featured Exercises -->
-    <div class="card">
-      <div class="section-title">
-        <span>Featured Exercises &amp; Melodies</span>
-        <button style="color:var(--accent);font-weight:700;font-size:13px;" onclick="switchPage('practice')">Open Full Library →</button>
-      </div>
-      <div class="grid-3" id="featuredRow" style="margin-bottom:0;"></div>
     </div>
   </section>
 
-  <!-- ==================== PRACTICE LIBRARY ==================== -->
+  <!-- ==================== RIYAAZ / PRACTICE LIBRARY ==================== -->
   <section id="page-practice" class="page">
     <div class="filter-row">
       <div>
-        <h2 style="font-size:24px;font-weight:800;">Practice Library</h2>
-        <p class="muted">All exercises auto-transposed to <strong id="libRootText" class="tabular">C4</strong>.</p>
+        <h2 style="font-size:22px;font-weight:800;">Riyaaz &amp; Practice Library</h2>
+        <p class="muted">Transposed to your base note (<strong id="libRootText" class="tabular">C4</strong>).</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <div class="nav-tabs" style="padding:3px;">
-          <button class="nav-tab active" data-notation="western" onclick="setNotation('western')">C D E</button>
+          <button class="nav-tab active" data-notation="sargam" onclick="setNotation('sargam')">Sa Re Ga</button>
           <button class="nav-tab" data-notation="solfege" onclick="setNotation('solfege')">Do Re Mi</button>
-          <button class="nav-tab" data-notation="sargam" onclick="setNotation('sargam')">Sa Re Ga</button>
+          <button class="nav-tab" data-notation="western" onclick="setNotation('western')">C D E</button>
         </div>
-        <input id="libSearch" class="search-input" type="search" placeholder="Search scales, warm-ups, songs..." oninput="renderLibrary()" />
+        <input id="libSearch" class="search-input" type="search" placeholder="Search riyaaz..." oninput="renderLibrary()" />
       </div>
     </div>
 
     <div class="chips" style="margin-bottom:16px;" id="libChips"></div>
 
     <!-- Ear Training -->
-    <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+    <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
       <div>
-        <span class="badge blue">Interactive Ear Training</span>
-        <h3 style="margin-top:6px;">Identify the Note Relative to <span id="earRootHint">C4</span></h3>
-        <p class="muted" id="earPrompt">Press "Play Note" to hear the root reference followed by the mystery note.</p>
+        <span class="badge blue">Ear Training</span>
+        <h3 style="margin-top:6px;font-size:15px;">Identify the Swar / Note relative to <span id="earRootHint">C4</span></h3>
+        <p class="muted" id="earPrompt">Press "Play Note" to hear your root reference followed by the mystery note.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <button class="btn-primary btn-sm" onclick="playEarQuestion()">🔊 Play Note</button>
@@ -571,38 +563,38 @@
     <div class="grid-3" id="libraryGrid"></div>
   </section>
 
-  <!-- ==================== ACCOMPANIMENT (JAM) ==================== -->
+  <!-- ==================== JAM / ACCOMPANIMENT ==================== -->
   <section id="page-jam" class="page">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
       <div>
-        <h2 style="font-size:24px;font-weight:800;">Virtual Accompaniment Room</h2>
-        <p class="muted">Live drone, percussion loop &amp; chromatic keyboard locked to <strong id="jamRootText">C4</strong>.</p>
+        <h2 style="font-size:22px;font-weight:800;">Tanpura &amp; Accompaniment Room</h2>
+        <p class="muted">Harmonic drone, rhythm loop &amp; chromatic harmonium locked to <strong id="jamRootText">C4</strong>.</p>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn-secondary btn-sm" onclick="toggleMic()">🎤 Live Mic</button>
-        <button class="btn-primary btn-sm" onclick="toggleDemoMode()">🎵 Demo Voice Overlay</button>
+        <button class="btn-primary btn-sm" onclick="toggleDemoFollow()">🎵 Auto-Sing Overlay</button>
       </div>
     </div>
 
     <div class="card" style="padding:12px;margin-bottom:16px;">
       <div class="pitch-wrap">
-        <canvas id="jamPitchCanvas" class="pitch-canvas" style="height:180px;" width="1100" height="180"></canvas>
+        <canvas id="jamPitchCanvas" class="pitch-canvas" style="height:175px;" width="1100" height="175"></canvas>
       </div>
     </div>
 
     <div class="grid-2">
       <div class="card">
         <div class="section-title">
-          <span>Harmonic Drone / Tanpura</span>
+          <span>Tanpura / Harmonic Drone</span>
           <span class="badge tabular" id="droneStatusBadge">Stopped</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
           <div>
-            <label class="muted">Tuning</label>
+            <label class="muted">String Tuning</label>
             <select id="droneTuning" class="field" onchange="updateDroneTuning()">
-              <option value="pa-sa">Root + Fifth (Pa–Sa)</option>
-              <option value="ma-sa">Root + Fourth (Ma–Sa)</option>
-              <option value="octave">Root + Octave</option>
+              <option value="pa-sa">Pa – Sa (Root + Fifth)</option>
+              <option value="ma-sa">Ma – Sa (Root + Fourth)</option>
+              <option value="octave">Sa – Sa (Root + Octave)</option>
             </select>
           </div>
           <div>
@@ -610,27 +602,27 @@
             <input id="droneVol" type="range" min="0" max="100" value="60" oninput="updateDroneVolume()" />
           </div>
         </div>
-        <button id="droneToggleBtn" class="btn-primary" style="width:100%;" onclick="toggleDrone()">▶ Start Drone</button>
+        <button id="droneToggleBtn" class="btn-primary" style="width:100%;" onclick="toggleDrone()">▶ Start Tanpura Drone</button>
       </div>
 
       <div class="card">
         <div class="section-title">
-          <span>Rhythm / Percussion Loop</span>
-          <span class="badge blue tabular" id="bpmBadge">90 BPM</span>
+          <span>Rhythm / Taal Loop</span>
+          <span class="badge blue tabular" id="bpmBadge">88 BPM</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div>
-            <label class="muted">Pattern</label>
+            <label class="muted">Cycle / Taal</label>
             <select id="rhythmPattern" class="field" onchange="resetBeatLeds()">
+              <option value="8">Keherwa (8 beats)</option>
+              <option value="6">Dadra (6 beats)</option>
               <option value="4">4/4 Pop Groove</option>
               <option value="3">3/4 Waltz</option>
-              <option value="6">6/8 Ballad</option>
-              <option value="8">8-Beat Classic</option>
             </select>
           </div>
           <div>
             <label class="muted">Tempo (BPM)</label>
-            <input id="bpmSlider" type="range" min="50" max="160" value="90" oninput="updateBpm()" />
+            <input id="bpmSlider" type="range" min="48" max="160" value="88" oninput="updateBpm()" />
           </div>
         </div>
         <div class="beat-leds" id="beatLeds"></div>
@@ -640,43 +632,35 @@
 
     <div class="card">
       <div class="section-title">
-        <span>Chromatic Keyboard / Harmonium</span>
-        <span class="muted">Click keys or use computer keys <code style="color:var(--accent)">A S D F G H J K</code> (sharps: <code style="color:var(--blue)">W E T Y U</code>)</span>
+        <span>Harmonium / Chromatic Keyboard</span>
+        <span class="muted">Click keys or use <code style="color:var(--accent)">A S D F G H J K</code> (sharps: <code style="color:var(--blue)">W E T Y U</code>)</span>
       </div>
-      <div class="keyboard-scroll">
-        <div class="keyboard" id="virtualKeyboard"></div>
-      </div>
+      <div class="keyboard-scroll"><div class="keyboard" id="virtualKeyboard"></div></div>
     </div>
   </section>
 
   <!-- ==================== PROGRESS ==================== -->
   <section id="page-progress" class="page">
     <div class="banner-notice">
-      <div><strong>Device-First Privacy:</strong> All takes, scores &amp; audio recordings stay strictly in your browser's IndexedDB.</div>
-      <button class="btn-primary btn-sm" onclick="downloadReport()">Download Practice Report</button>
+      <div><strong>Device-First Privacy:</strong> All takes, recordings, and measurements stay in your browser's IndexedDB.</div>
+      <button class="btn-primary btn-sm" onclick="downloadReport()">Download Report</button>
     </div>
 
     <div class="grid-4">
-      <div class="card"><div class="kpi-label">Practice Streak</div><div class="kpi-val tabular" style="color:var(--accent)" id="kpiStreak">5 days</div></div>
+      <div class="card"><div class="kpi-label">Streak</div><div class="kpi-val tabular" style="color:var(--accent)" id="kpiStreak">5 days</div></div>
       <div class="card"><div class="kpi-label">Saved Takes</div><div class="kpi-val tabular" id="kpiTakes">0</div></div>
-      <div class="card"><div class="kpi-label">Minutes Practiced</div><div class="kpi-val tabular" id="kpiMinutes">64 min</div></div>
-      <div class="card"><div class="kpi-label">Avg Accuracy</div><div class="kpi-val tabular" style="color:var(--mint)" id="kpiAccuracy">82%</div></div>
+      <div class="card"><div class="kpi-label">Minutes</div><div class="kpi-val tabular" id="kpiMinutes">64 min</div></div>
+      <div class="card"><div class="kpi-label">Natural Range</div><div class="kpi-val tabular" style="font-size:20px;color:var(--mint)" id="kpiRange">Not measured</div></div>
     </div>
 
     <div class="subtabs">
       <button class="subtab active" data-sub="overview" onclick="switchProgressTab('overview')">Overview</button>
-      <button class="subtab" data-sub="path" onclick="switchProgressTab('path')">Learning Path</button>
       <button class="subtab" data-sub="history" onclick="switchProgressTab('history')">Take History &amp; Playback</button>
     </div>
 
     <div id="prog-overview" class="card">
-      <div class="section-title"><span>Pitch Accuracy Trend (Last 7 Sessions)</span></div>
-      <canvas id="trendCanvas" width="1000" height="200" style="width:100%;height:200px;display:block;"></canvas>
-    </div>
-
-    <div id="prog-path" class="card" style="display:none;">
-      <div class="section-title"><span>Learning Path Milestones</span></div>
-      <div id="milestoneList" style="display:grid;gap:10px;"></div>
+      <div class="section-title"><span>Pitch Accuracy Trend</span></div>
+      <canvas id="trendCanvas" width="1000" height="190" style="width:100%;height:190px;display:block;"></canvas>
     </div>
 
     <div id="prog-history" class="card" style="display:none;">
@@ -685,15 +669,15 @@
     </div>
   </section>
 
-  <!-- ==================== MY STUDIO ==================== -->
+  <!-- ==================== STUDIO / SETTINGS ==================== -->
   <section id="page-studio" class="page">
-    <h2 style="font-size:24px;font-weight:800;margin-bottom:16px;">My Studio &amp; Preferences</h2>
+    <h2 style="font-size:22px;font-weight:800;margin-bottom:16px;">My Studio</h2>
 
     <div class="card" style="margin-bottom:16px;">
-      <div class="section-title"><span>Studio Look (Instant Theme Switcher)</span></div>
+      <div class="section-title"><span>Studio Theme</span></div>
       <div class="theme-swatches">
         <button class="theme-swatch active" data-t="midnight" onclick="setTheme('midnight')">
-          <div class="swatch-dot" style="background:linear-gradient(135deg,#090E1C,#E8B84E)"></div>Midnight
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#080D1A,#E8B84E)"></div>Midnight
         </button>
         <button class="theme-swatch" data-t="dark" onclick="setTheme('dark')">
           <div class="swatch-dot" style="background:linear-gradient(135deg,#070709,#E8B84E)"></div>Pure Dark
@@ -712,24 +696,24 @@
 
     <div class="grid-2">
       <div class="card">
-        <div class="section-title"><span>Vocal Profile</span><button class="btn-secondary btn-sm" onclick="openCoachWizard()">Recalibrate</button></div>
+        <div class="section-title"><span>Measured Vocal Profile</span><button class="btn-primary btn-sm" onclick="openCoachWizard()">Measure Now</button></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div><div class="muted">Root Note</div><strong id="profRoot">C4</strong></div>
-          <div><div class="muted">Comfortable Range</div><strong id="profRange">G3 – E5</strong></div>
+          <div><div class="muted">Base Note (Sa / Root)</div><strong id="profRoot">C4</strong></div>
+          <div><div class="muted">Natural Range</div><strong id="profRange">Not measured yet</strong></div>
           <div>
-            <label class="muted">Skill Level (Tolerance)</label>
+            <label class="muted">Pitch Tolerance</label>
             <select id="skillSelect" class="field" onchange="saveSettings()">
-              <option value="50">New to Singing (±50 cents)</option>
-              <option value="30" selected>Regular Practicer (±30 cents)</option>
-              <option value="15">Advanced Precision (±15 cents)</option>
+              <option value="50">Beginner (±50 cents)</option>
+              <option value="30" selected>Regular Riyaaz (±30 cents)</option>
+              <option value="15">Concert Precision (±15 cents)</option>
             </select>
           </div>
           <div>
-            <label class="muted">Musical Style</label>
-            <select id="styleSelect" class="field" onchange="saveSettings()">
-              <option value="Pop & Contemporary">Pop &amp; Contemporary</option>
-              <option value="Classical Tradition">Classical Tradition</option>
-              <option value="Film & Ballads">Film &amp; Ballads</option>
+            <label class="muted">Default Notation</label>
+            <select id="notationSelect" class="field" onchange="setNotation(this.value)">
+              <option value="sargam">Sargam (Sa Re Ga)</option>
+              <option value="solfege">Solfege (Do Re Mi)</option>
+              <option value="western">Western (C D E)</option>
             </select>
           </div>
         </div>
@@ -738,19 +722,12 @@
       <div class="card">
         <div class="section-title"><span>Audio Calibration</span></div>
         <div style="margin-bottom:12px;">
-          <label class="muted">A4 Reference Tuning: <strong id="a4Val" class="tabular">440 Hz</strong></label>
+          <label class="muted">A4 Reference Pitch: <strong id="a4Val" class="tabular">440 Hz</strong></label>
           <input id="a4Slider" type="range" min="415" max="466" value="440" oninput="saveSettings()" />
         </div>
-        <div style="margin-bottom:12px;">
-          <label class="muted">Mic Noise Gate: <strong id="gateVal" class="tabular">Medium</strong></label>
-          <input id="gateSlider" type="range" min="5" max="40" value="15" oninput="saveSettings()" />
-        </div>
         <div>
-          <label class="muted">Listening Mode</label>
-          <select id="listenMode" class="field" onchange="saveSettings()">
-            <option value="headphones">Headphones Recommended</option>
-            <option value="speakers">Speakers (Bleed Compensation)</option>
-          </select>
+          <label class="muted">Mic Noise Gate: <strong id="gateVal" class="tabular">0.015 RMS</strong></label>
+          <input id="gateSlider" type="range" min="4" max="45" value="15" oninput="saveSettings()" />
         </div>
       </div>
     </div>
@@ -758,8 +735,8 @@
     <div class="card" style="border-color:rgba(248,113,113,0.35);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
-          <h3 style="font-size:15px;">Privacy Commitment</h3>
-          <p class="muted" style="margin-top:2px;">Zero server uploads. Clearing local data removes all takes and preferences from this browser.</p>
+          <h3 style="font-size:15px;">Privacy &amp; Reset</h3>
+          <p class="muted" style="margin-top:2px;">All pitch analysis runs strictly on your device. Reset removes local takes &amp; measurements.</p>
         </div>
         <button class="btn-danger btn-sm" onclick="clearAllLocalData()">Clear Local Data</button>
       </div>
@@ -767,11 +744,20 @@
   </section>
 </main>
 
+<!-- Phone Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Mobile Navigation">
+  <button class="mobile-nav-btn active" data-page="home" onclick="switchPage('home')"><span class="m-icon">🏠</span>Home</button>
+  <button class="mobile-nav-btn" data-page="practice" onclick="switchPage('practice')"><span class="m-icon">🎵</span>Riyaaz</button>
+  <button class="mobile-nav-btn" data-page="jam" onclick="switchPage('jam')"><span class="m-icon">🎹</span>Jam</button>
+  <button class="mobile-nav-btn" data-page="progress" onclick="switchPage('progress')"><span class="m-icon">📈</span>Progress</button>
+  <button class="mobile-nav-btn" data-page="studio" onclick="switchPage('studio')"><span class="m-icon">⚙️</span>Studio</button>
+</nav>
+
 <!-- ==================== MODALS ==================== -->
 <div id="keyModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('keyModal')">
   <div class="modal" style="max-width:420px;">
-    <div class="modal-header"><h3>Select Root / Tonic Key</h3><button class="close-btn" onclick="closeModal('keyModal')">×</button></div>
-    <p class="muted" style="margin-bottom:12px;">Re-anchors the pitch grid, drone, keyboard, and exercises.</p>
+    <div class="modal-header"><h3>Select Base Note (Sa / Root)</h3><button class="close-btn" onclick="closeModal('keyModal')">×</button></div>
+    <p class="muted" style="margin-bottom:12px;">Updates the pitch grid, tanpura drone, keyboard, and demo singing voice.</p>
     <div id="keyPickerGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
     <div style="display:flex;gap:8px;align-items:center;">
       <span class="muted">Octave:</span>
@@ -782,94 +768,29 @@
   </div>
 </div>
 
-<div id="coachHubModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('coachHubModal')">
+<!-- REAL 4-STEP VOCAL MEASUREMENT WIZARD -->
+<div id="coachWizardModal" class="modal-backdrop" onclick="if(event.target===this)closeWizard()">
   <div class="modal">
-    <div class="modal-header"><h3>AI Voice Coach Hub</h3><button class="close-btn" onclick="closeModal('coachHubModal')">×</button></div>
-    <div class="grid-2" style="margin-bottom:0;">
-      <button class="card interactive" style="text-align:left;" onclick="closeModal('coachHubModal');openCoachWizard();">
-        <span class="badge">Free • 1 min</span><h4 style="margin-top:6px;">Quick Voice Check</h4>
-        <p class="muted" style="margin-top:4px;">Ambient check → Root note → Upward &amp; downward range scan.</p>
-      </button>
-      <button class="card interactive" style="text-align:left;" onclick="closeModal('coachHubModal');openModal('levelTestModal');">
-        <span class="badge mint">Certificate</span><h4 style="margin-top:6px;">Complete Assessment</h4>
-        <p class="muted" style="margin-top:4px;">Review accuracy, streak, and download your summary.</p>
-      </button>
-      <button class="card interactive" style="text-align:left;" onclick="closeModal('coachHubModal');switchPage('home');extractSampleMelody();">
-        <span class="badge blue">Decoder</span><h4 style="margin-top:6px;">Analyze My Recording</h4>
-        <p class="muted" style="margin-top:4px;">Extract note sequences from any short clip.</p>
-      </button>
-      <button class="card interactive" style="text-align:left;" onclick="closeModal('coachHubModal');startGuidedPractice();">
-        <span class="badge">Daily Plan</span><h4 style="margin-top:6px;">Continue Practice</h4>
-        <p class="muted" style="margin-top:4px;">Jump straight into your next unfinished drill.</p>
-      </button>
-    </div>
-  </div>
-</div>
-
-<div id="coachWizardModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('coachWizardModal')">
-  <div class="modal">
-    <div class="modal-header"><h3>Quick Voice Check (4 Steps)</h3><button class="close-btn" onclick="closeModal('coachWizardModal')">×</button></div>
+    <div class="modal-header"><h3>Accurate Vocal Range &amp; Sa Check</h3><button class="close-btn" onclick="closeWizard()">×</button></div>
     <div class="step-dots" id="wizardDots"></div>
-    <div id="wizardBody" style="padding:8px 0;"></div>
+    <div id="wizardBody"></div>
     <div style="margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--bg-2);font-size:12px;color:var(--muted);">
-      Vocal Health Reminder: Stop immediately if your throat feels strained. AriaPulse is a practice tool, not medical advice.
+      Vocal Health Note: Never force or strain your throat during the high/low scan. Stop if uncomfortable.
     </div>
   </div>
 </div>
 
-<div id="levelTestModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('levelTestModal')">
-  <div class="modal">
-    <div class="modal-header"><h3>5-Minute Level Test Certificate</h3><button class="close-btn" onclick="closeModal('levelTestModal')">×</button></div>
-    <div style="padding:22px;border-radius:14px;border:1px solid var(--accent);background:var(--bg-2);text-align:center;">
-      <div class="badge" style="margin-bottom:8px;">AriaPulse Vocal Studio • Verified Locally</div>
-      <h2 style="font-size:22px;margin:6px 0;">Certificate of Vocal Progress</h2>
-      <p class="muted">Awarded to <strong style="color:var(--text);" id="certName">Singer</strong> • Root Key: <span id="certRoot">C4</span></p>
-      <div style="display:flex;justify-content:center;gap:28px;margin:16px 0;" class="tabular">
-        <div><div class="kpi-val" style="color:var(--mint)" id="certAcc">82%</div><div class="muted">Avg Accuracy</div></div>
-        <div><div class="kpi-val" style="color:var(--accent)" id="certStreak">5</div><div class="muted">Day Streak</div></div>
-      </div>
-      <button class="btn-primary btn-sm" onclick="downloadReport()">Download Summary (.txt)</button>
-    </div>
-  </div>
-</div>
-
-<div id="handbookModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('handbookModal')">
-  <div class="modal">
-    <div class="modal-header"><h3>Interactive Vocal Handbook</h3><button class="close-btn" onclick="closeModal('handbookModal')">×</button></div>
-    <div style="display:grid;gap:12px;font-size:14px;color:var(--text-2);">
-      <div class="card" style="padding:14px;"><strong>1. Gentle Breath Support</strong><p class="muted">Breathe low into your ribs before each phrase rather than lifting your shoulders.</p></div>
-      <div class="card" style="padding:14px;"><strong>2. Pitch Centering</strong><p class="muted">Keep the tuning needle centered in the green zone on sustained vowels before moving to the next note.</p></div>
-      <div class="card" style="padding:14px;"><strong>3. Safe Cool-Down</strong><p class="muted">Finish every practice with 2 minutes of light descending hums or lip trills.</p></div>
-    </div>
-  </div>
-</div>
-
-<div id="helpModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('helpModal')">
-  <div class="modal">
-    <div class="modal-header"><h3>Vocal Safety &amp; Mic Setup</h3><button class="close-btn" onclick="closeModal('helpModal')">×</button></div>
-    <p class="text-2" style="margin-bottom:10px;">Use headphones and sing 6–12 inches from your microphone in a quiet room for the cleanest pitch tracking.</p>
-    <p class="muted" style="margin-bottom:12px;">If your browser blocks mic access, use <strong>Demo Voice</strong> to practice visually right away.</p>
-    <div class="badge">Local Processing Only • Never Uploaded</div>
-  </div>
-</div>
-
-<div id="signInModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('signInModal')">
-  <div class="modal" style="max-width:400px;">
-    <div class="modal-header"><h3>Your Local Studio Profile</h3><button class="close-btn" onclick="closeModal('signInModal')">×</button></div>
-    <p class="muted" style="margin-bottom:10px;">Personalize your greeting and certificate name (saved locally on your device).</p>
-    <input id="profileNameInput" class="search-input" style="width:100%;border-radius:10px;margin-bottom:14px;" placeholder="Enter your name" />
-    <button class="btn-primary" style="width:100%;" onclick="saveProfileName()">Save Profile</button>
-  </div>
-</div>
-
-<div id="coachingModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('coachingModal')">
+<div id="installModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('installModal')">
   <div class="modal" style="max-width:440px;">
-    <div class="modal-header"><h3>Book a 1-on-1 Trial Lesson</h3><button class="close-btn" onclick="closeModal('coachingModal')">×</button></div>
-    <div id="coachingForm">
-      <p class="text-2" style="margin-bottom:14px;">Connect with a certified vocal coach over video call for tailored feedback on range, tone, and phrasing.</p>
-      <input id="coachName" class="search-input" style="width:100%;border-radius:10px;margin-bottom:10px;" placeholder="Your name" />
-      <input id="coachEmail" class="search-input" style="width:100%;border-radius:10px;margin-bottom:14px;" placeholder="Email address" />
-      <button class="btn-primary" style="width:100%;" onclick="submitCoachingRequest()">Request Free Trial Slot</button>
+    <div class="modal-header"><h3>Install AriaPulse App</h3><button class="close-btn" onclick="closeModal('installModal')">×</button></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+      <img src="./icon.svg" alt="AriaPulse" style="width:52px;height:52px;border-radius:12px;" />
+      <div><strong>AriaPulse Vocal &amp; Riyaaz Studio</strong><div class="muted" style="font-size:12px;">Offline-capable Progressive Web App</div></div>
+    </div>
+    <div class="text-2" style="font-size:13px;display:grid;gap:8px;">
+      <div><strong>Android / Chrome / Edge:</strong> Tap menu (⋮) → <em>Install app</em> or <em>Add to Home screen</em>.</div>
+      <div><strong>iPhone / iPad (Safari):</strong> Tap <em>Share</em> → <em>Add to Home Screen</em>.</div>
+      <div><strong>Desktop (Chrome / Edge):</strong> Click the install icon inside the address bar.</div>
     </div>
   </div>
 </div>
@@ -879,50 +800,71 @@ const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const SOLFEGE = ['Do','Di','Re','Ri','Mi','Fa','Fi','Sol','Si','La','Li','Ti'];
 const SARGAM = ['Sa','re','Re','ga','Ga','Ma','ma','Pa','dha','Dha','ni','Ni'];
 
+const DEMO_PRESETS = {
+  sargam: {
+    label: 'Sa Re Ga Ma (Sargam)',
+    notation: 'sargam',
+    vowel: 'aa',
+    notes: [0, 2, 4, 5, 7, 9, 11, 12, 12, 11, 9, 7, 5, 4, 2, 0],
+    syllables: ['Sa','Re','Ga','Ma','Pa','Dha','Ni','Sa\'','Sa\'','Ni','Dha','Pa','Ma','Ga','Re','Sa']
+  },
+  solfege: {
+    label: 'Do Re Mi (Solfege)',
+    notation: 'solfege',
+    vowel: 'oh',
+    notes: [0, 2, 4, 5, 7, 9, 11, 12, 12, 11, 9, 7, 5, 4, 2, 0],
+    syllables: ['Do','Re','Mi','Fa','Sol','La','Ti','Do\'','Do\'','Ti','La','Sol','Fa','Mi','Re','Do']
+  },
+  alankar: {
+    label: 'Alankar 1 (Sa Re Ga)',
+    notation: 'sargam',
+    vowel: 'aa',
+    notes: [0,2,4, 2,4,5, 4,5,7, 5,7,9, 7,9,11, 9,11,12],
+    syllables: ['Sa','Re','Ga','Re','Ga','Ma','Ga','Ma','Pa','Ma','Pa','Dha','Pa','Dha','Ni','Dha','Ni','Sa\'']
+  },
+  western: {
+    label: 'Major Scale (C D E)',
+    notation: 'western',
+    vowel: 'ee',
+    notes: [0, 2, 4, 5, 7, 9, 11, 12, 11, 9, 7, 5, 4, 2, 0],
+    syllables: null
+  }
+};
+
 const ROUTINE_STEPS = [
-  { id: 'r1', title: 'Warm Up: Lip Trills & Hum', dur: 5, target: [0, 2, 4, 2, 0] },
-  { id: 'r2', title: 'Major Scale Pattern (5-Note)', dur: 5, target: [0, 2, 4, 5, 7, 5, 4, 2, 0] },
-  { id: 'r3', title: 'Find & Lock Your Root Note', dur: 2, target: [0, 0, 0, 0] },
-  { id: 'r4', title: 'Sustained Vowel Hold', dur: 4, target: [0, 0, 4, 4, 7, 7] },
-  { id: 'r5', title: 'Expressive Phrasing & Leaps', dur: 4, target: [0, 4, 7, 12, 7, 4, 0] },
-  { id: 'r6', title: 'Gentle Cool Down', dur: 3, target: [7, 5, 4, 2, 0] },
+  { id: 'r1', title: 'Warm Up: Hum & Hold Sa', dur: 3, target: [0, 0, 0, 0], preset: 'sargam' },
+  { id: 'r2', title: 'Sargam: Sa Re Ga Ma (Aaroh/Avroh)', dur: 5, target: DEMO_PRESETS.sargam.notes, preset: 'sargam' },
+  { id: 'r3', title: 'Alankar 1 (3-Note Pattern)', dur: 5, target: DEMO_PRESETS.alankar.notes, preset: 'alankar' },
+  { id: 'r4', title: 'Solfege: Do Re Mi Precision', dur: 4, target: DEMO_PRESETS.solfege.notes, preset: 'solfege' },
+  { id: 'r5', title: 'Triad Leaps (Sa Ga Pa Sa)', dur: 4, target: [0, 4, 7, 12, 7, 4, 0], preset: 'sargam' },
+  { id: 'r6', title: 'Cool Down: Descending Glide', dur: 2, target: [7, 5, 4, 2, 0], preset: 'sargam' },
 ];
 
 const LIBRARY_ITEMS = [
-  { id: 'ex1', title: 'Five-Note Major Warm-Up', cat: 'Warm-ups', level: 'Beginner', dur: '3 min', notes: [0,2,4,5,7,5,4,2,0], desc: 'Smooth ascending and descending legato glide.' },
-  { id: 'ex2', title: 'Triad Precision Arpeggio', cat: 'Scales/Patterns', level: 'Intermediate', dur: '4 min', notes: [0,4,7,12,7,4,0], desc: 'Clean interval jumps across the major triad and octave.' },
-  { id: 'ex3', title: 'Morning Dew Melody', cat: 'Songs', level: 'Beginner', dur: '4 min', notes: [0,2,4,7,4,5,2,0], desc: 'Lyrical phrasing exercise for steady vowel resonance.' },
-  { id: 'ex4', title: 'Minor Pentatonic Groove', cat: 'Scales/Patterns', level: 'Intermediate', dur: '5 min', notes: [0,3,5,7,10,12,10,7,5,3,0], desc: 'Pop & R&B riff vocabulary transposed to your key.' },
-  { id: 'ex5', title: 'Sustained Root Stability', cat: 'Warm-ups', level: 'Beginner', dur: '2 min', notes: [0,0,0,0,0,0], desc: 'Center your pitch within ±20 cents on an open vowel.' },
-  { id: 'ex6', title: 'Modal Colors: Dorian', cat: 'Theory/Modes', level: 'Advanced', dur: '6 min', notes: [0,2,3,5,7,9,10,12], desc: 'Hear and sing the characteristic minor-sixth color.' },
-  { id: 'ex7', title: 'Golden Horizon Ballad', cat: 'Songs', level: 'Intermediate', dur: '5 min', notes: [0,4,5,7,9,7,5,4,2,0], desc: 'Dynamic swells and soft releases across an octave.' },
-  { id: 'ex8', title: '7-Day Pitch Course', cat: 'Courses', level: 'All Levels', dur: '15 min/day', notes: [0,2,4,7,9,12], desc: 'Structured daily progression from root matching to vibrato.' },
-];
-
-const MILESTONES = [
-  { title: 'Stage 1: Quiet Room & Root Lock', status: 'done', desc: 'Calibrated mic and anchored your natural tonic.' },
-  { title: 'Stage 2: Steady Five-Note Scales', status: 'done', desc: 'Completed warm-up patterns with >75% accuracy.' },
-  { title: 'Stage 3: Interval Leaps & Ear Training', status: 'active', desc: 'In progress — master thirds, fifths, and octaves.' },
-  { title: 'Stage 4: Full Song Phrasing', status: 'locked', desc: 'Unlock by completing 10 takes in the studio.' },
-  { title: 'Stage 5: Precision Vibrato & Dynamics', status: 'locked', desc: 'Advanced control within ±15 cents.' },
+  { id: 'ex1', title: 'Sa Re Ga Ma (Full Octave)', cat: 'Sargam', level: 'Beginner', dur: '3 min', notes: DEMO_PRESETS.sargam.notes, desc: 'Classic ascending & descending octave riyaaz for pitch centering.' },
+  { id: 'ex2', title: 'Do Re Mi Fa Sol La Ti Do', cat: 'Solfege', level: 'Beginner', dur: '3 min', notes: DEMO_PRESETS.solfege.notes, desc: 'Western movable-Do scale to lock major intervals.' },
+  { id: 'ex3', title: 'Alankar 1: Sa-Re-Ga', cat: 'Alankar', level: 'Intermediate', dur: '5 min', notes: DEMO_PRESETS.alankar.notes, desc: '3-note stepping exercise building breath agility and clarity.' },
+  { id: 'ex4', title: 'Pa–Sa Fifth Stability', cat: 'Warm-ups', level: 'Beginner', dur: '2 min', notes: [0, 7, 0, 7, 0], desc: 'Lock the perfect fifth cleanly with the tanpura drone.' },
+  { id: 'ex5', title: 'Minor Pentatonic Riff', cat: 'Scales', level: 'Intermediate', dur: '4 min', notes: [0,3,5,7,10,12,10,7,5,3,0], desc: 'Smooth vocal runs across minor-third and seventh intervals.' },
+  { id: 'ex6', title: 'Triad Precision Arpeggio', cat: 'Warm-ups', level: 'Intermediate', dur: '4 min', notes: [0,4,7,12,7,4,0], desc: 'Crisp jumps across Sa–Ga–Pa–Sa\' with steady vowel tone.' },
 ];
 
 const state = {
-  userName: localStorage.getItem('ap_name') || 'Singer',
   theme: localStorage.getItem('ap_theme') || 'midnight',
   rootIndex: parseInt(localStorage.getItem('ap_rootIdx') || '0', 10),
   rootOctave: parseInt(localStorage.getItem('ap_rootOct') || '4', 10),
+  rangeLowMidi: localStorage.getItem('ap_lowMidi') ? parseInt(localStorage.getItem('ap_lowMidi'), 10) : null,
+  rangeHighMidi: localStorage.getItem('ap_highMidi') ? parseInt(localStorage.getItem('ap_highMidi'), 10) : null,
   a4: parseInt(localStorage.getItem('ap_a4') || '440', 10),
   tolerance: parseInt(localStorage.getItem('ap_tol') || '30', 10),
   gate: parseInt(localStorage.getItem('ap_gate') || '15', 10),
-  notation: localStorage.getItem('ap_notation') || 'western',
-  style: localStorage.getItem('ap_style') || 'Pop & Contemporary',
-  listenMode: localStorage.getItem('ap_listen') || 'headphones',
+  notation: localStorage.getItem('ap_notation') || 'sargam',
   routineDone: JSON.parse(localStorage.getItem('ap_routine') || '{}'),
   streak: parseInt(localStorage.getItem('ap_streak') || '5', 10),
   minutes: parseInt(localStorage.getItem('ap_minutes') || '64', 10),
-  activeTarget: LIBRARY_ITEMS[0].notes,
-  activeTargetLabel: LIBRARY_ITEMS[0].title,
+  activePreset: 'sargam',
+  activeTarget: DEMO_PRESETS.sargam.notes,
+  activeTargetLabel: DEMO_PRESETS.sargam.label,
   activeNoteIdx: -1,
   libCategory: 'All',
   micActive: false,
@@ -931,18 +873,39 @@ const state = {
   takeSamples: [],
   takes: [],
   pitchHistory: [],
+  medianBuf: [],
   earScore: 0, earStreak: 0, earAnswer: null,
-  wizardStep: 0,
-  meterLevel: 0,
+  wizardStep: 0, wizardTimer: null, wizardSamples: [], wizardNoiseDb: null,
+  wizardMeasuredRoot: null, wizardMeasuredLow: null, wizardMeasuredHigh: null,
+  meterLevel: 0, currentHz: 0, currentMidi: null,
+  deferredInstallPrompt: null,
 };
 
 function toast(msg) {
   const wrap = document.getElementById('toastWrap');
   const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = msg;
+  el.className = 'toast'; el.textContent = msg;
   wrap.appendChild(el);
   setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
+}
+
+/* PWA Service Worker & Install Prompt */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  state.deferredInstallPrompt = e;
+});
+async function triggerInstall() {
+  if (state.deferredInstallPrompt) {
+    state.deferredInstallPrompt.prompt();
+    const res = await state.deferredInstallPrompt.userChoice;
+    if (res.outcome === 'accepted') toast('AriaPulse installed!');
+    state.deferredInstallPrompt = null;
+  } else {
+    openModal('installModal');
+  }
 }
 
 /* IndexedDB */
@@ -950,7 +913,7 @@ let db = null;
 function initDB() {
   return new Promise((resolve) => {
     try {
-      const req = indexedDB.open('AriaPulseDB_v2', 1);
+      const req = indexedDB.open('AriaPulseDB_v3', 1);
       req.onupgradeneeded = (e) => {
         const d = e.target.result;
         if (!d.objectStoreNames.contains('takes')) d.createObjectStore('takes', { keyPath: 'id', autoIncrement: true });
@@ -960,21 +923,18 @@ function initDB() {
     } catch { resolve(null); }
   });
 }
-
 function saveTakeToDB(take) {
   if (!db) { state.takes.unshift(take); renderTakes(); return; }
   const tx = db.transaction('takes', 'readwrite');
   tx.objectStore('takes').add(take);
   tx.oncomplete = () => loadTakes();
 }
-
 function loadTakes() {
   if (!db) return;
   const tx = db.transaction('takes', 'readonly');
   const req = tx.objectStore('takes').getAll();
   req.onsuccess = () => { state.takes = (req.result || []).reverse(); renderTakes(); };
 }
-
 function deleteTake(id) {
   if (!db) { state.takes = state.takes.filter(t => t.id !== id); renderTakes(); return; }
   const tx = db.transaction('takes', 'readwrite');
@@ -982,7 +942,7 @@ function deleteTake(id) {
   tx.oncomplete = () => { loadTakes(); toast('Take deleted'); };
 }
 
-/* Web Audio Engine */
+/* Audio Engine */
 let audioCtx = null, analyser = null, micStream = null, mediaRecorder = null, audioChunks = [];
 let droneNodes = null, droneGain = null, rhythmTimer = null, beatStep = 0;
 
@@ -994,143 +954,184 @@ function getAudioCtx() {
 function rootMidi() { return (state.rootOctave + 1) * 12 + state.rootIndex; }
 function midiToFreq(midi) { return state.a4 * Math.pow(2, (midi - 69) / 12); }
 function freqToMidi(freq) { return 69 + 12 * Math.log2(freq / state.a4); }
+function absNoteName(midi) {
+  const m = Math.round(midi);
+  return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+}
 function noteNameRoot() { return NOTE_NAMES[state.rootIndex] + state.rootOctave; }
-
 function formatNoteLabel(midi) {
   const semi = ((Math.round(midi) - rootMidi()) % 12 + 12) % 12;
-  const absIdx = ((Math.round(midi)) % 12 + 12) % 12;
-  const oct = Math.floor(Math.round(midi) / 12) - 1;
   if (state.notation === 'solfege') return SOLFEGE[semi];
   if (state.notation === 'sargam') return SARGAM[semi];
-  return NOTE_NAMES[absIdx] + oct;
+  return absNoteName(midi);
 }
 
-function detectPitchAutocorr(buf, sampleRate) {
+/* Normalized Autocorrelation + Parabolic Interpolation (sub-cent precision) */
+function detectPitchAccurate(buf, sampleRate) {
+  const n = buf.length;
   let rms = 0;
-  for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
-  rms = Math.sqrt(rms / buf.length);
-  state.meterLevel = Math.min(100, Math.round(rms * 450));
+  for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / n);
+  state.meterLevel = Math.min(100, Math.round(rms * 500));
+  const dbVal = rms > 0.00001 ? 20 * Math.log10(rms) : -90;
+  state.currentDb = dbVal;
   if (rms < (state.gate / 1000)) return -1;
 
-  const size = buf.length;
-  const maxOffset = Math.floor(sampleRate / 70);
-  const minOffset = Math.floor(sampleRate / 900);
-  let bestOffset = -1, bestCorr = 0;
-  for (let offset = minOffset; offset <= maxOffset; offset++) {
-    let corr = 0;
-    for (let i = 0; i < size - offset; i++) corr += buf[i] * buf[i + offset];
-    if (corr > bestCorr) { bestCorr = corr; bestOffset = offset; }
+  const minLag = Math.floor(sampleRate / 1050); // ~C6
+  const maxLag = Math.floor(sampleRate / 65);   // ~C2
+  const corr = new Float32Array(maxLag + 2);
+  let bestLag = -1, bestVal = 0;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let sum = 0, normA = 0, normB = 0;
+    const len = n - lag;
+    for (let i = 0; i < len; i += 2) {
+      const a = buf[i], b = buf[i + lag];
+      sum += a * b; normA += a * a; normB += b * b;
+    }
+    const val = (normA > 0 && normB > 0) ? sum / Math.sqrt(normA * normB) : 0;
+    corr[lag] = val;
+    if (val > bestVal) { bestVal = val; bestLag = lag; }
   }
-  return (bestCorr > 0.01 && bestOffset > 0) ? sampleRate / bestOffset : -1;
+  if (bestLag <= minLag || bestLag >= maxLag || bestVal < 0.72) return -1;
+
+  // Parabolic interpolation around bestLag
+  const y0 = corr[bestLag - 1], y1 = corr[bestLag], y2 = corr[bestLag + 1];
+  const denom = (2 * y1 - y0 - y2);
+  const shift = denom !== 0 ? (y2 - y0) / (2 * denom) : 0;
+  const refinedLag = bestLag + Math.max(-0.5, Math.min(0.5, shift));
+  return sampleRate / refinedLag;
 }
 
-async function toggleMic() {
-  if (state.micActive) {
-    if (micStream) micStream.getTracks().forEach(t => t.stop());
-    micStream = null; analyser = null; state.micActive = false;
-    updateMicBadge(); toast('Microphone turned off'); return;
-  }
-  try {
-    const ctx = getAudioCtx();
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    const src = ctx.createMediaStreamSource(micStream);
-    analyser = ctx.createAnalyser();
-    analyser.fftSize = 2048;
-    src.connect(analyser);
-    state.micActive = true; state.demoActive = false;
-    updateMicBadge();
-    toast('🎤 Live microphone active!');
-  } catch (e) {
-    state.demoActive = true;
-    updateMicBadge();
-    toast('Mic unavailable here — switched to Demo Voice so you can practice now!');
-  }
+/* Formant Vowel Synthesizer (sounds like a sung guide voice!) */
+function playSungTone(midi, duration = 0.56, vowel = 'aa', vol = 0.24) {
+  const ctx = getAudioCtx();
+  const freq = midiToFreq(midi);
+  const src = ctx.createOscillator();
+  src.type = 'sawtooth';
+  src.frequency.setValueAtTime(freq, ctx.currentTime);
+
+  // Gentle natural vibrato
+  const vib = ctx.createOscillator();
+  const vibGain = ctx.createGain();
+  vib.frequency.value = 5.4;
+  vibGain.gain.value = freq * 0.008;
+  vib.connect(vibGain); vibGain.connect(src.frequency);
+
+  // Vowel formant table (F1, F2, F3 Hz)
+  const formants = {
+    aa: [[730, 6], [1090, 9], [2440, 12]],
+    oh: [[500, 7], [900, 10], [2300, 12]],
+    ee: [[300, 7], [2290, 10], [3010, 12]]
+  }[vowel] || [[730, 6], [1090, 9], [2440, 12]];
+
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.055);
+  master.gain.setValueAtTime(vol * 0.9, ctx.currentTime + Math.max(0.08, duration - 0.1));
+  master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+  formants.forEach(([f, q], idx) => {
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    const g = ctx.createGain(); g.gain.value = idx === 0 ? 1.0 : idx === 1 ? 0.55 : 0.25;
+    src.connect(bp); bp.connect(g); g.connect(master);
+  });
+
+  master.connect(ctx.destination);
+  src.start(); vib.start();
+  src.stop(ctx.currentTime + duration + 0.04);
+  vib.stop(ctx.currentTime + duration + 0.04);
 }
 
-function toggleDemoMode() {
+let demoTimeouts = [];
+function selectPreset(key) {
+  state.activePreset = key;
+  const p = DEMO_PRESETS[key];
+  state.activeTarget = p.notes;
+  state.activeTargetLabel = p.label;
+  document.getElementById('targetLabelBadge').textContent = p.label;
+  document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+  if (p.notation) setNotation(p.notation, true);
+}
+
+function playSingingDemo() {
+  demoTimeouts.forEach(t => clearTimeout(t));
+  demoTimeouts = [];
+  const p = DEMO_PRESETS[state.activePreset] || DEMO_PRESETS.sargam;
+  const seq = state.activeTarget;
+  const stepMs = 540;
+  seq.forEach((semi, i) => {
+    const t = setTimeout(() => {
+      state.activeNoteIdx = i;
+      playSungTone(rootMidi() + semi, 0.5, p.vowel || 'aa', 0.26);
+      // Feed pitch tracker so user sees the live voice line follow the sung demo
+      state.currentMidi = rootMidi() + semi;
+      state.currentHz = midiToFreq(state.currentMidi);
+    }, i * stepMs);
+    demoTimeouts.push(t);
+  });
+  demoTimeouts.push(setTimeout(() => { state.activeNoteIdx = -1; }, seq.length * stepMs + 200));
+  toast(`Singing ${state.activeTargetLabel} in ${noteNameRoot()}`);
+}
+
+function toggleDemoFollow() {
   state.demoActive = !state.demoActive;
   if (state.demoActive && state.micActive) {
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     state.micActive = false; analyser = null;
   }
   updateMicBadge();
-  toast(state.demoActive ? '🎵 Demo Voice active' : 'Demo Voice stopped');
+  toast(state.demoActive ? 'Auto-Sing tracking line active' : 'Auto-Sing stopped');
+}
+
+async function toggleMic() {
+  if (state.micActive) {
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    micStream = null; analyser = null; state.micActive = false;
+    updateMicBadge(); toast('Microphone off'); return;
+  }
+  try {
+    const ctx = getAudioCtx();
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false }
+    });
+    const src = ctx.createMediaStreamSource(micStream);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 4096;
+    src.connect(analyser);
+    state.micActive = true; state.demoActive = false;
+    updateMicBadge();
+    toast('🎤 Live mic connected (raw pitch mode)');
+  } catch {
+    state.demoActive = true;
+    updateMicBadge();
+    toast('Mic unavailable here — using Auto-Sing Demo Line instead.');
+  }
 }
 
 function updateMicBadge() {
   const btn = document.getElementById('micStatusBtn');
   const lbl = document.getElementById('micStatusLabel');
-  const demoBtn = document.getElementById('demoBtnHome');
+  const follow = document.getElementById('followDemoBtn');
   btn.classList.remove('live', 'demo');
   if (state.micActive) { btn.classList.add('live'); lbl.textContent = 'Mic Live'; }
-  else if (state.demoActive) { btn.classList.add('demo'); lbl.textContent = 'Demo Voice'; }
+  else if (state.demoActive) { btn.classList.add('demo'); lbl.textContent = 'Demo Line'; }
   else { lbl.textContent = 'Mic Off'; }
-  if (demoBtn) {
-    demoBtn.textContent = state.demoActive ? '■ Stop Demo' : '🎵 Demo Voice';
-    demoBtn.classList.toggle('active-state', state.demoActive);
+  if (follow) {
+    follow.textContent = state.demoActive ? '■ Stop Line' : '🎵 Auto-Sing Line';
+    follow.classList.toggle('active-state', state.demoActive);
   }
 }
 
-function playTone(midi, duration = 0.55, vol = 0.22) {
-  const ctx = getAudioCtx();
-  const o1 = ctx.createOscillator();
-  const o2 = ctx.createOscillator();
-  const g = ctx.createGain();
-  o1.type = 'triangle'; o2.type = 'sine';
-  o1.frequency.value = midiToFreq(midi);
-  o2.frequency.value = midiToFreq(midi) * 2;
-  g.gain.setValueAtTime(0.001, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.025);
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-  o1.connect(g); o2.connect(g); g.connect(ctx.destination);
-  o1.start(); o2.start();
-  o1.stop(ctx.currentTime + duration + 0.03);
-  o2.stop(ctx.currentTime + duration + 0.03);
-}
-
-let guideTimeouts = [];
-function playGuideWithCursor() {
-  guideTimeouts.forEach(t => clearTimeout(t));
-  guideTimeouts = [];
-  const seq = state.activeTarget;
-  seq.forEach((s, i) => {
-    const t = setTimeout(() => {
-      state.activeNoteIdx = i;
-      playTone(rootMidi() + s, 0.44, 0.22);
-    }, i * 480);
-    guideTimeouts.push(t);
-  });
-  guideTimeouts.push(setTimeout(() => { state.activeNoteIdx = -1; }, seq.length * 480 + 200));
-  toast('Playing guide melody in ' + noteNameRoot());
-}
-
-function hearSequence(semitones, title) {
-  state.activeTarget = semitones;
-  state.activeTargetLabel = title || 'Custom Melody';
-  document.getElementById('targetLabelBadge').textContent = state.activeTargetLabel;
-  playGuideWithCursor();
-}
-
-function singSequence(semitones, title) {
-  state.activeTarget = semitones;
-  state.activeTargetLabel = title;
-  document.getElementById('targetLabelBadge').textContent = title;
-  switchPage('home');
-  if (!state.micActive && !state.demoActive) toggleDemoMode();
-  playGuideWithCursor();
-}
-
-/* Drone with live GainNode */
+/* Drone / Tanpura */
 function toggleDrone() {
   const btn = document.getElementById('droneToggleBtn');
   const badge = document.getElementById('droneStatusBadge');
   if (droneNodes) {
     droneNodes.forEach(n => { try { n.stop(); } catch {} });
     droneNodes = null; droneGain = null;
-    btn.textContent = '▶ Start Drone';
-    badge.textContent = 'Stopped';
-    badge.className = 'badge tabular';
-    return;
+    btn.textContent = '▶ Start Tanpura Drone';
+    badge.textContent = 'Stopped'; badge.className = 'badge tabular'; return;
   }
   const ctx = getAudioCtx();
   const vol = (parseInt(document.getElementById('droneVol').value, 10) / 100) * 0.14;
@@ -1143,18 +1144,16 @@ function toggleDrone() {
     const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     osc.type = 'sawtooth';
-    filter.type = 'lowpass'; filter.frequency.value = 580;
+    filter.type = 'lowpass'; filter.frequency.value = 560;
     osc.frequency.value = midiToFreq(rootMidi() + iv);
     osc.connect(filter); filter.connect(droneGain);
     osc.start();
     return osc;
   });
-  btn.textContent = '■ Stop Drone';
+  btn.textContent = '■ Stop Tanpura Drone';
   badge.textContent = 'Playing ' + noteNameRoot();
   badge.className = 'badge mint tabular';
-  toast('Drone started in ' + noteNameRoot());
 }
-
 function updateDroneVolume() {
   const val = parseInt(document.getElementById('droneVol').value, 10);
   document.getElementById('droneVolLabel').textContent = val + '%';
@@ -1170,19 +1169,17 @@ function resetBeatLeds() {
   ).join('');
   beatStep = 0;
 }
-
 function playDrumHit(isAccent) {
   const ctx = getAudioCtx();
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
-  osc.frequency.setValueAtTime(isAccent ? 185 : 125, ctx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(44, ctx.currentTime + 0.11);
+  osc.frequency.setValueAtTime(isAccent ? 185 : 128, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(46, ctx.currentTime + 0.12);
   g.gain.setValueAtTime(isAccent ? 0.28 : 0.14, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.13);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
   osc.connect(g); g.connect(ctx.destination);
-  osc.start(); osc.stop(ctx.currentTime + 0.14);
+  osc.start(); osc.stop(ctx.currentTime + 0.15);
 }
-
 function toggleRhythm() {
   const btn = document.getElementById('rhythmToggleBtn');
   if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; btn.textContent = '▶ Start Rhythm'; return; }
@@ -1204,58 +1201,43 @@ function updateBpm() {
   if (rhythmTimer) { toggleRhythm(); toggleRhythm(); }
 }
 
-/* Record Take (Real MediaRecorder when mic is active!) */
+/* Record Take */
 function toggleRecordTake() {
   const btn = document.getElementById('recordTakeBtn');
   if (!state.recordingTake) {
-    state.recordingTake = true;
-    state.takeSamples = [];
-    audioChunks = [];
+    state.recordingTake = true; state.takeSamples = []; audioChunks = [];
     if (micStream && window.MediaRecorder) {
       try {
         mediaRecorder = new MediaRecorder(micStream);
         mediaRecorder.ondataavailable = (e) => { if (e.data.size) audioChunks.push(e.data); };
         mediaRecorder.start();
       } catch {}
-    } else if (!state.micActive && !state.demoActive) {
-      toggleDemoMode();
-    }
-    btn.textContent = '■ Stop & Save';
-    btn.classList.add('btn-danger');
-    toast('Recording take… sing along!');
+    } else if (!state.micActive && !state.demoActive) toggleDemoFollow();
+    btn.textContent = '■ Stop & Save'; btn.classList.add('btn-danger');
+    toast('Recording take…');
   } else {
     state.recordingTake = false;
-    btn.textContent = '● Record Take';
-    btn.classList.remove('btn-danger');
+    btn.textContent = '● Record Take'; btn.classList.remove('btn-danger');
     const hits = state.takeSamples.reduce((a, b) => a + b, 0);
-    const acc = state.takeSamples.length ? Math.round((hits / state.takeSamples.length) * 100) : 81;
-    const dur = Math.max(3, Math.round(state.takeSamples.length / 18)) + 's';
-
-    const finalize = (audioBlob) => {
+    const acc = state.takeSamples.length ? Math.round((hits / state.takeSamples.length) * 100) : 0;
+    const dur = Math.max(2, Math.round(state.takeSamples.length / 20)) + 's';
+    const done = (blob) => {
       saveTakeToDB({
-        title: state.activeTargetLabel,
-        root: noteNameRoot(),
-        accuracy: acc,
-        timestamp: new Date().toLocaleString(),
-        duration: dur,
-        audioBlob: audioBlob || null
+        title: state.activeTargetLabel, root: noteNameRoot(),
+        accuracy: acc, timestamp: new Date().toLocaleString(),
+        duration: dur, audioBlob: blob || null
       });
-      state.minutes += 1;
-      localStorage.setItem('ap_minutes', state.minutes);
-      updateKPIs();
-      toast(`Saved take! Accuracy: ${acc}%`);
+      state.minutes += 1; localStorage.setItem('ap_minutes', state.minutes); updateKPIs();
+      toast(`Take saved! In-tune: ${acc}%`);
     };
-
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.onstop = () => finalize(new Blob(audioChunks, { type: 'audio/webm' }));
+      mediaRecorder.onstop = () => done(new Blob(audioChunks, { type: 'audio/webm' }));
       mediaRecorder.stop();
-    } else {
-      finalize(null);
-    }
+    } else done(null);
   }
 }
 
-/* 60fps Pitch Loop */
+/* 60fps Live Pitch Loop + 3-frame median smoothing */
 let demoPhase = 0;
 function pitchLoop() {
   let detectedMidi = null, hz = 0, cents = 0;
@@ -1263,50 +1245,58 @@ function pitchLoop() {
   if (state.micActive && analyser) {
     const buf = new Float32Array(analyser.fftSize);
     analyser.getFloatTimeDomainData(buf);
-    hz = detectPitchAutocorr(buf, audioCtx.sampleRate);
+    hz = detectPitchAccurate(buf, audioCtx.sampleRate);
     if (hz > 0) {
-      detectedMidi = freqToMidi(hz);
+      const rawMidi = freqToMidi(hz);
+      state.medianBuf.push(rawMidi);
+      if (state.medianBuf.length > 3) state.medianBuf.shift();
+      const sorted = [...state.medianBuf].sort((a, b) => a - b);
+      detectedMidi = sorted[Math.floor(sorted.length / 2)];
+      hz = midiToFreq(detectedMidi);
       cents = Math.round((detectedMidi - Math.round(detectedMidi)) * 100);
+    } else {
+      state.medianBuf = [];
     }
   } else if (state.demoActive) {
-    demoPhase += 0.028;
+    demoPhase += 0.024;
     const t = state.activeTarget;
     const idx = Math.floor(demoPhase / 1.35) % t.length;
+    state.activeNoteIdx = idx;
     const targetMidi = rootMidi() + t[idx];
-    const vibrato = Math.sin(demoPhase * 6.8) * 0.12 + Math.sin(demoPhase * 1.7) * 0.07;
+    const vibrato = Math.sin(demoPhase * 6.5) * 0.11 + Math.sin(demoPhase * 1.8) * 0.05;
     detectedMidi = targetMidi + vibrato;
     hz = midiToFreq(detectedMidi);
     cents = Math.round((detectedMidi - targetMidi) * 100);
-    state.meterLevel = 58 + Math.round(Math.sin(demoPhase * 5) * 16);
+    state.meterLevel = 55 + Math.round(Math.sin(demoPhase * 5) * 15);
   } else {
     state.meterLevel = 0;
   }
 
+  state.currentMidi = detectedMidi;
+  state.currentHz = hz;
+
+  // Capture samples if wizard measurement is running
+  if (state.wizardTimer && detectedMidi) state.wizardSamples.push(detectedMidi);
+
   state.pitchHistory.push(detectedMidi);
-  if (state.pitchHistory.length > 160) state.pitchHistory.shift();
+  if (state.pitchHistory.length > 170) state.pitchHistory.shift();
 
   const valid = state.pitchHistory.filter(Boolean);
   const inTuneCount = valid.filter(m => Math.abs((m - Math.round(m)) * 100) <= state.tolerance).length;
   const acc = valid.length ? Math.round((inTuneCount / valid.length) * 100) : 0;
+  if (state.recordingTake && detectedMidi) state.takeSamples.push(Math.abs(cents) <= state.tolerance ? 1 : 0);
 
-  if (state.recordingTake && detectedMidi) {
-    state.takeSamples.push(Math.abs(cents) <= state.tolerance ? 1 : 0);
-  }
-
-  // Update wizard meter if open
   const wMeter = document.getElementById('wizardMeterFill');
   if (wMeter) wMeter.style.width = state.meterLevel + '%';
 
-  // Update HUD + needle
   const needle = document.getElementById('tunerNeedle');
   if (detectedMidi) {
     document.getElementById('readoutNote').textContent = formatNoteLabel(detectedMidi);
-    document.getElementById('readoutHz').textContent = hz.toFixed(1) + ' Hz';
-    const status = Math.abs(cents) <= state.tolerance ? 'In Tune' : (cents > 0 ? 'Sharp' : 'Flat');
-    document.getElementById('readoutCents').textContent = `${cents > 0 ? '+' : ''}${cents}¢ • ${status}`;
+    document.getElementById('readoutHz').textContent = hz.toFixed(1) + ' Hz (' + absNoteName(detectedMidi) + ')';
+    const st = Math.abs(cents) <= state.tolerance ? 'In Tune' : (cents > 0 ? 'Sharp' : 'Flat');
+    document.getElementById('readoutCents').textContent = `${cents > 0 ? '+' : ''}${cents}¢ • ${st}`;
     document.getElementById('readoutAcc').textContent = acc + '%';
-    const clamped = Math.max(-50, Math.min(50, cents));
-    if (needle) needle.style.left = (50 + clamped) + '%';
+    if (needle) needle.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
   } else {
     document.getElementById('readoutNote').textContent = '--';
     document.getElementById('readoutHz').textContent = '0.0 Hz';
@@ -1324,54 +1314,52 @@ function drawPitchCanvas(id) {
   if (!c || c.offsetParent === null) return;
   const ctx = c.getContext('2d');
   const w = c.width, h = c.height;
-  ctx.clearRect(0, 0, w, h);
-
-  // Subtle stage gradient
   const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#0B1224');
-  bg.addColorStop(1, '#060913');
+  bg.addColorStop(0, '#0B1224'); bg.addColorStop(1, '#050812');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-  const minM = rootMidi() - 2;
-  const maxM = rootMidi() + 14;
-  const mapY = (m) => h - ((m - minM) / (maxM - minM)) * (h - 26) - 13;
+  const minM = Math.min(rootMidi() - 2, state.rangeLowMidi ? state.rangeLowMidi - 1 : rootMidi() - 2);
+  const maxM = Math.max(rootMidi() + 14, state.rangeHighMidi ? state.rangeHighMidi + 1 : rootMidi() + 14);
+  const mapY = (m) => h - ((m - minM) / (maxM - minM)) * (h - 28) - 14;
 
   // Gridlines
-  ctx.font = '600 11px Inter, sans-serif';
+  ctx.font = '700 11px Inter, sans-serif';
   for (let m = minM; m <= maxM; m++) {
     const y = mapY(m);
     const semi = ((m - rootMidi()) % 12 + 12) % 12;
     const isRoot = semi === 0;
-    ctx.strokeStyle = isRoot ? 'rgba(232,184,78,0.42)' : 'rgba(255,255,255,0.06)';
+    ctx.strokeStyle = isRoot ? 'rgba(232,184,78,0.45)' : 'rgba(255,255,255,0.06)';
     ctx.lineWidth = isRoot ? 1.5 : 1;
-    ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(w, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(w, y); ctx.stroke();
     if (isRoot || [2,4,5,7,9,11].includes(semi)) {
       ctx.fillStyle = isRoot ? '#E8B84E' : '#6E7B98';
       ctx.fillText(formatNoteLabel(m), 10, y + 4);
     }
   }
 
-  // Target melody blocks
+  // Target guide blocks
   const t = state.activeTarget;
-  const segW = (w - 64) / t.length;
+  const segW = (w - 68) / t.length;
   t.forEach((semi, i) => {
     const y = mapY(rootMidi() + semi);
-    const x = 54 + i * segW + 3;
+    const x = 60 + i * segW + 2;
     const active = i === state.activeNoteIdx;
-    ctx.fillStyle = active ? 'rgba(232,184,78,0.48)' : 'rgba(91,141,239,0.22)';
-    ctx.strokeStyle = active ? '#E8B84E' : 'rgba(91,141,239,0.55)';
+    ctx.fillStyle = active ? 'rgba(232,184,78,0.45)' : 'rgba(91,141,239,0.20)';
+    ctx.strokeStyle = active ? '#E8B84E' : 'rgba(91,141,239,0.52)';
     ctx.lineWidth = active ? 2 : 1;
     ctx.beginPath();
-    ctx.roundRect(x, y - 9, Math.max(12, segW - 6), 18, 6);
+    ctx.roundRect(x, y - 9, Math.max(10, segW - 4), 18, 5);
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = active ? '#FFFFFF' : '#B0BCD4';
-    ctx.font = '700 10px Inter, sans-serif';
-    ctx.fillText(formatNoteLabel(rootMidi() + semi), x + 8, y + 3.5);
+    if (segW > 26) {
+      ctx.fillStyle = active ? '#FFFFFF' : '#B0BCD4';
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.fillText(formatNoteLabel(rootMidi() + semi), x + 6, y + 3.5);
+    }
   });
 
-  // Glowing live pitch ribbon
+  // Live voice tracking line with glow
   const hist = state.pitchHistory;
-  const stepX = (w - 58) / 160;
+  const stepX = (w - 64) / 170;
   ctx.lineCap = 'round';
   for (let i = 1; i < hist.length; i++) {
     const prev = hist[i - 1], curr = hist[i];
@@ -1382,14 +1370,154 @@ function drawPitchCanvas(id) {
     ctx.shadowColor = color; ctx.shadowBlur = 10;
     ctx.strokeStyle = color; ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(52 + (i - 1) * stepX, mapY(prev));
-    ctx.lineTo(52 + i * stepX, mapY(curr));
+    ctx.moveTo(58 + (i - 1) * stepX, mapY(prev));
+    ctx.lineTo(58 + i * stepX, mapY(curr));
     ctx.stroke();
     ctx.restore();
   }
 }
 
-/* Real Audio-to-Notation Decoder */
+/* REAL 4-STEP VOCAL MEASUREMENT WIZARD (No Fake/Fixed Range!) */
+function openCoachWizard() {
+  state.wizardStep = 0;
+  state.wizardMeasuredRoot = null;
+  state.wizardMeasuredLow = null;
+  state.wizardMeasuredHigh = null;
+  state.wizardNoiseDb = null;
+  renderWizard();
+  openModal('coachWizardModal');
+}
+function closeWizard() {
+  if (state.wizardTimer) { clearInterval(state.wizardTimer); state.wizardTimer = null; }
+  closeModal('coachWizardModal');
+}
+
+function startWizardMeasure(mode) {
+  if (!state.micActive && !state.demoActive) {
+    toast('Turn on Live Mic (or Auto-Sing Demo) first!');
+    return;
+  }
+  if (state.wizardTimer) clearInterval(state.wizardTimer);
+  state.wizardSamples = [];
+  const noiseDbs = [];
+  let elapsed = 0;
+  const totalMs = mode === 'noise' ? 2000 : 3000;
+  const btn = document.getElementById('wMeasureBtn');
+  if (btn) btn.disabled = true;
+
+  state.wizardTimer = setInterval(() => {
+    elapsed += 100;
+    if (mode === 'noise') noiseDbs.push(state.currentDb || -60);
+    const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+    const status = document.getElementById('wStatus');
+    if (status) status.textContent = `Measuring… ${pct}% (${state.wizardSamples.length} voice frames)`;
+
+    if (elapsed >= totalMs) {
+      clearInterval(state.wizardTimer);
+      state.wizardTimer = null;
+      if (mode === 'noise') {
+        const avgDb = noiseDbs.reduce((a, b) => a + b, 0) / Math.max(1, noiseDbs.length);
+        state.wizardNoiseDb = Math.round(avgDb);
+        const recGate = Math.max(6, Math.min(35, Math.round(Math.pow(10, (avgDb + 8) / 20) * 1000)));
+        state.gate = recGate;
+        localStorage.setItem('ap_gate', recGate);
+        document.getElementById('gateSlider').value = recGate;
+        saveSettings();
+        state.wizardStep = 1;
+        renderWizard();
+      } else {
+        const sorted = [...state.wizardSamples].sort((a, b) => a - b);
+        if (sorted.length < 5) {
+          if (status) status.textContent = 'Not enough voice detected — sing steadily closer to the mic and retry.';
+          if (btn) btn.disabled = false;
+          return;
+        }
+        if (mode === 'root') {
+          state.wizardMeasuredRoot = Math.round(sorted[Math.floor(sorted.length / 2)]);
+          state.wizardStep = 2;
+        } else if (mode === 'low') {
+          state.wizardMeasuredLow = Math.round(sorted[Math.floor(sorted.length * 0.1)]);
+          state.wizardStep = 3;
+        } else if (mode === 'high') {
+          state.wizardMeasuredHigh = Math.round(sorted[Math.floor(sorted.length * 0.9)]);
+          state.wizardStep = 4;
+        }
+        renderWizard();
+      }
+    }
+  }, 100);
+}
+
+function applyMeasuredProfile() {
+  if (state.wizardMeasuredRoot !== null) {
+    state.rootIndex = ((state.wizardMeasuredRoot % 12) + 12) % 12;
+    state.rootOctave = Math.floor(state.wizardMeasuredRoot / 12) - 1;
+    localStorage.setItem('ap_rootIdx', state.rootIndex);
+    localStorage.setItem('ap_rootOct', state.rootOctave);
+  }
+  if (state.wizardMeasuredLow !== null && state.wizardMeasuredHigh !== null) {
+    state.rangeLowMidi = Math.min(state.wizardMeasuredLow, state.wizardMeasuredHigh);
+    state.rangeHighMidi = Math.max(state.wizardMeasuredLow, state.wizardMeasuredHigh);
+    localStorage.setItem('ap_lowMidi', state.rangeLowMidi);
+    localStorage.setItem('ap_highMidi', state.rangeHighMidi);
+  }
+  updateRootLabels();
+  renderKeyPicker();
+  closeWizard();
+  toast('Real measured vocal profile saved!');
+}
+
+function renderWizard() {
+  document.getElementById('wizardDots').innerHTML = [0,1,2,3].map(i =>
+    `<div class="step-dot ${i < state.wizardStep ? 'done' : i === state.wizardStep ? 'active' : ''}"></div>`
+  ).join('');
+  const body = document.getElementById('wizardBody');
+  const modeTag = state.micActive ? '<span class="badge mint">Live Mic Mode</span>' : state.demoActive ? '<span class="badge blue">Simulated Demo Mode</span>' : '<span class="badge">Mic Off</span>';
+
+  if (state.wizardStep === 0) {
+    body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h4>Step 1: Quiet Room Check</h4>${modeTag}</div>
+      <p class="text-2" style="font-size:13px;">Stay silent for 2 seconds so AriaPulse can measure your real room noise floor and set the noise gate automatically.</p>
+      <div class="meter-bar"><div class="meter-fill" id="wizardMeterFill"></div></div>
+      <div id="wStatus" class="muted" style="margin-bottom:12px;">Ready to measure ambient noise.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="toggleMic()">🎤 Live Mic</button>
+        <button class="btn-primary" id="wMeasureBtn" onclick="startWizardMeasure('noise')">Start 2s Room Check</button>
+      </div>`;
+  } else if (state.wizardStep === 1) {
+    body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h4>Step 2: Find Your Base Note (Sa / Root)</h4>${modeTag}</div>
+      <p class="text-2" style="font-size:13px;">Hum a relaxed, comfortable note for 3 seconds. We take the <strong>median pitch</strong> so stray spikes never skew your Sa.</p>
+      <div class="meter-bar"><div class="meter-fill" id="wizardMeterFill"></div></div>
+      <div id="wStatus" class="muted" style="margin-bottom:12px;">Noise floor measured: ${state.wizardNoiseDb ?? '—'} dB.</div>
+      <button class="btn-primary" id="wMeasureBtn" onclick="startWizardMeasure('root')">Measure Sa (3s)</button>`;
+  } else if (state.wizardStep === 2) {
+    body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h4>Step 3: Lowest Comfortable Note</h4>${modeTag}</div>
+      <p class="text-2" style="font-size:13px;">Glide down smoothly to the lowest note you can sing comfortably (no forcing). We take the <strong>10th percentile</strong> of voiced frames.</p>
+      <div class="meter-bar"><div class="meter-fill" id="wizardMeterFill"></div></div>
+      <div id="wStatus" class="muted" style="margin-bottom:12px;">Base note detected: <strong>${absNoteName(state.wizardMeasuredRoot)}</strong>.</div>
+      <button class="btn-primary" id="wMeasureBtn" onclick="startWizardMeasure('low')">Measure Low Note (3s)</button>`;
+  } else if (state.wizardStep === 3) {
+    body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h4>Step 4: Highest Comfortable Note</h4>${modeTag}</div>
+      <p class="text-2" style="font-size:13px;">Glide up smoothly to the highest comfortable note in your voice. We take the <strong>90th percentile</strong> of voiced frames.</p>
+      <div class="meter-bar"><div class="meter-fill" id="wizardMeterFill"></div></div>
+      <div id="wStatus" class="muted" style="margin-bottom:12px;">Low note detected: <strong>${absNoteName(state.wizardMeasuredLow)}</strong>.</div>
+      <button class="btn-primary" id="wMeasureBtn" onclick="startWizardMeasure('high')">Measure High Note (3s)</button>`;
+  } else {
+    const r = absNoteName(state.wizardMeasuredRoot);
+    const lo = absNoteName(state.wizardMeasuredLow);
+    const hi = absNoteName(state.wizardMeasuredHigh);
+    body.innerHTML = `<div style="text-align:center;padding:10px 0;">
+      <span class="badge mint">Real Measurement Complete</span>
+      <h3 style="margin:10px 0 6px;">Your Measured Vocal Profile</h3>
+      <div style="display:flex;justify-content:center;gap:24px;margin:14px 0;" class="tabular">
+        <div><div class="kpi-val" style="color:var(--accent)">${r}</div><div class="muted">Base Note (Sa)</div></div>
+        <div><div class="kpi-val" style="color:var(--mint)">${lo} – ${hi}</div><div class="muted">Natural Range</div></div>
+      </div>
+      <button class="btn-primary" onclick="applyMeasuredProfile()">Apply to My Studio</button>
+    </div>`;
+  }
+}
+
+/* Audio-to-Notation Decoder */
 async function handleAudioUpload(input) {
   const f = input.files && input.files[0];
   if (!f) return;
@@ -1397,45 +1525,35 @@ async function handleAudioUpload(input) {
   out.innerHTML = `Decoding <strong>${f.name}</strong> locally…`;
   try {
     const ctx = getAudioCtx();
-    const arr = await f.arrayBuffer();
-    const audioBuf = await ctx.decodeAudioData(arr);
-    const data = audioBuf.getChannelData(0);
-    const sr = audioBuf.sampleRate;
-    const step = Math.floor(sr * 0.25);
-    const notes = [];
-    for (let i = 0; i + 2048 < data.length && notes.length < 16; i += step) {
-      const hz = detectPitchAutocorr(data.subarray(i, i + 2048), sr);
+    const audioBuf = await ctx.decodeAudioData(await f.arrayBuffer());
+    const data = audioBuf.getChannelData(0), sr = audioBuf.sampleRate;
+    const step = Math.floor(sr * 0.25), notes = [];
+    for (let i = 0; i + 4096 < data.length && notes.length < 16; i += step) {
+      const hz = detectPitchAccurate(data.subarray(i, i + 4096), sr);
       if (hz > 0) {
         const m = Math.round(freqToMidi(hz));
         if (!notes.length || notes[notes.length - 1] !== m) notes.push(m);
       }
     }
-    if (!notes.length) {
-      out.innerHTML = `No clear monophonic pitch found in <strong>${f.name}</strong>. Try a closer vocal clip.`;
-      return;
-    }
+    if (!notes.length) { out.innerHTML = `No clear solo pitch found in <strong>${f.name}</strong>.`; return; }
     const rel = notes.map(n => n - rootMidi());
-    out.innerHTML = `Decoded <strong>${f.name}</strong> → <strong style="color:var(--accent)">${notes.map(formatNoteLabel).join(' – ')}</strong>
-      <button class="btn-primary btn-sm" style="margin-left:8px;" onclick="singSequence(${JSON.stringify(rel)}, '${f.name.replace(/'/g,'')}')">Sing It</button>`;
-    toast('Audio decoded locally!');
-  } catch (err) {
-    out.innerHTML = `Could not decode that audio format. Try WAV or MP3.`;
-  }
+    out.innerHTML = `<strong>${f.name}</strong> → <strong style="color:var(--accent)">${notes.map(formatNoteLabel).join(' – ')}</strong>
+      <button class="btn-primary btn-sm" style="margin-left:8px;" onclick="loadCustomExercise(${JSON.stringify(rel)}, 'Decoded Clip')">Practice It</button>`;
+  } catch { out.innerHTML = 'Could not decode audio. Try WAV or MP3.'; }
 }
-
 function extractSampleMelody() {
-  const seq = [0, 4, 7, 9, 7, 4, 2, 0];
-  document.getElementById('notationOutput').innerHTML = `Sample Phrase in <strong>${noteNameRoot()}</strong> → <strong style="color:var(--accent)">${seq.map(s => formatNoteLabel(rootMidi()+s)).join(' – ')}</strong>
-    <button class="btn-secondary btn-sm" style="margin-left:8px;" onclick="hearSequence(${JSON.stringify(seq)}, 'Extracted Phrase')">🔊 Hear It</button>
-    <button class="btn-primary btn-sm" style="margin-left:4px;" onclick="singSequence(${JSON.stringify(seq)}, 'Extracted Phrase')">🎤 Sing It</button>`;
+  const seq = DEMO_PRESETS.sargam.notes.slice(0, 8);
+  document.getElementById('notationOutput').innerHTML = `Demo phrase → <strong style="color:var(--accent)">${seq.map(s => formatNoteLabel(rootMidi()+s)).join(' – ')}</strong>
+    <button class="btn-primary btn-sm" style="margin-left:8px;" onclick="selectPreset('sargam');playSingingDemo()">Sing Demo</button>`;
 }
 
 /* UI Renderers */
 function switchPage(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
-  document.querySelectorAll('.topbar .nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+  document.querySelectorAll('.topbar .nav-tab, .mobile-nav .mobile-nav-btn').forEach(t => t.classList.toggle('active', t.dataset.page === page));
   if (page === 'progress') drawTrendCanvas();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function renderRoutine() {
@@ -1447,30 +1565,23 @@ function renderRoutine() {
     return `<div class="routine-item ${done ? 'done' : ''}">
       <div class="routine-left" onclick="toggleRoutine('${s.id}')">
         <div class="check-circle">${done ? '✓' : ''}</div>
-        <div>
-          <div style="font-size:13px;font-weight:700;">${s.title}</div>
-          <div class="muted" style="font-size:11px;">${s.dur} min • Key of ${noteNameRoot()}</div>
-        </div>
+        <div><div style="font-size:13px;font-weight:700;">${s.title}</div><div class="muted" style="font-size:11px;">${s.dur} min • Key of ${noteNameRoot()}</div></div>
       </div>
-      <button class="btn-secondary btn-sm" onclick="singSequence(${JSON.stringify(s.target)}, '${s.title}')">Sing It</button>
+      <button class="btn-secondary btn-sm" onclick="loadCustomExercise(${JSON.stringify(s.target)}, '${s.title}')">Sing</button>
     </div>`;
   }).join('');
 }
+function toggleRoutine(id) { state.routineDone[id] = !state.routineDone[id]; localStorage.setItem('ap_routine', JSON.stringify(state.routineDone)); renderRoutine(); }
 
-function toggleRoutine(id) {
-  state.routineDone[id] = !state.routineDone[id];
-  localStorage.setItem('ap_routine', JSON.stringify(state.routineDone));
-  renderRoutine();
-  toast(state.routineDone[id] ? 'Step completed! Keep going.' : 'Step unchecked');
-}
-
-function startGuidedPractice() {
-  const next = ROUTINE_STEPS.find(s => !state.routineDone[s.id]) || ROUTINE_STEPS[0];
-  singSequence(next.target, next.title);
+function loadCustomExercise(notes, label) {
+  state.activeTarget = notes; state.activeTargetLabel = label;
+  document.getElementById('targetLabelBadge').textContent = label;
+  switchPage('home');
+  playSingingDemo();
 }
 
 function renderLibrary() {
-  const cats = ['All', 'Warm-ups', 'Scales/Patterns', 'Songs', 'Theory/Modes', 'Courses'];
+  const cats = ['All', 'Sargam', 'Solfege', 'Alankar', 'Warm-ups', 'Scales'];
   document.getElementById('libChips').innerHTML = cats.map(c =>
     `<button class="chip ${state.libCategory === c ? 'active' : ''}" onclick="state.libCategory='${c}';renderLibrary()">${c}</button>`
   ).join('');
@@ -1479,7 +1590,7 @@ function renderLibrary() {
     (state.libCategory === 'All' || it.cat === state.libCategory) &&
     (it.title.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q))
   );
-  const cardHTML = (it) => `
+  document.getElementById('libraryGrid').innerHTML = filtered.map(it => `
     <div class="card interactive" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
       <div>
         <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;">
@@ -1489,93 +1600,64 @@ function renderLibrary() {
         <p class="muted" style="margin-top:4px;font-size:12px;">${it.desc}</p>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn-secondary btn-sm" style="flex:1;" onclick="hearSequence(${JSON.stringify(it.notes)}, '${it.title}')">🔊 Hear It</button>
-        <button class="btn-primary btn-sm" style="flex:1;" onclick="singSequence(${JSON.stringify(it.notes)}, '${it.title}')">🎤 Sing It</button>
+        <button class="btn-secondary btn-sm" style="flex:1;" onclick="loadCustomExercise(${JSON.stringify(it.notes)}, '${it.title}')">🔊 Demo Voice</button>
+        <button class="btn-primary btn-sm" style="flex:1;" onclick="loadCustomExercise(${JSON.stringify(it.notes)}, '${it.title}'); if(!state.micActive&&!state.demoActive) toggleDemoFollow();">🎤 Sing It</button>
       </div>
-    </div>`;
-  document.getElementById('libraryGrid').innerHTML = filtered.map(cardHTML).join('') || '<p class="muted">No matching exercises.</p>';
-  document.getElementById('featuredRow').innerHTML = LIBRARY_ITEMS.slice(0, 3).map(cardHTML).join('');
+    </div>`).join('') || '<p class="muted">No matches.</p>';
 }
 
-function setNotation(n) {
+function setNotation(n, skipSelectSync) {
   state.notation = n; localStorage.setItem('ap_notation', n);
   document.querySelectorAll('[data-notation]').forEach(b => b.classList.toggle('active', b.dataset.notation === n));
-  document.getElementById('heroNotation').textContent = n === 'western' ? 'Western' : n === 'solfege' ? 'Solfege' : 'Sargam';
+  if (!skipSelectSync) {
+    const sel = document.getElementById('notationSelect');
+    if (sel) sel.value = n;
+  }
   renderKeyboard();
 }
 
-/* Chromatic Keyboard with black keys */
 function renderKeyboard() {
   const kb = document.getElementById('virtualKeyboard');
   const whites = [0,2,4,5,7,9,11,12,14,16,17,19];
-  const whiteHints = ['A','S','D','F','G','H','J','K','L',';',"'",''];
-  const blacks = [
-    { semi: 1, pos: 1, hint: 'W' },
-    { semi: 3, pos: 2, hint: 'E' },
-    { semi: 6, pos: 4, hint: 'T' },
-    { semi: 8, pos: 5, hint: 'Y' },
-    { semi: 10, pos: 6, hint: 'U' },
-    { semi: 13, pos: 8, hint: '' },
-    { semi: 15, pos: 9, hint: '' },
-    { semi: 18, pos: 11, hint: '' },
-  ];
-  const whiteHTML = whites.map((s, i) => {
-    const midi = rootMidi() + s;
-    return `<button class="key-white" id="kw-${s}" onmousedown="playKey(${midi}, this)">
-      ${formatNoteLabel(midi)}<small>${whiteHints[i] || ''}</small>
-    </button>`;
-  }).join('');
-  const blackHTML = blacks.map(b => {
-    const midi = rootMidi() + b.semi;
-    const leftPct = (b.pos / whites.length) * 100;
-    return `<button class="key-black" id="kb-${b.semi}" style="left:${leftPct}%;" onmousedown="event.stopPropagation();playKey(${midi}, this)">
-      ${b.hint || ''}
-    </button>`;
-  }).join('');
-  kb.innerHTML = whiteHTML + blackHTML;
+  const hints = ['A','S','D','F','G','H','J','K','L',';',"'",''];
+  const blacks = [{semi:1,pos:1,h:'W'},{semi:3,pos:2,h:'E'},{semi:6,pos:4,h:'T'},{semi:8,pos:5,h:'Y'},{semi:10,pos:6,h:'U'},{semi:13,pos:8,h:''},{semi:15,pos:9,h:''},{semi:18,pos:11,h:''}];
+  kb.innerHTML = whites.map((s, i) => `<button class="key-white" id="kw-${s}" onmousedown="playKey(${rootMidi()+s},this)">${formatNoteLabel(rootMidi()+s)}<small>${hints[i]||''}</small></button>`).join('')
+    + blacks.map(b => `<button class="key-black" id="kb-${b.semi}" style="left:${(b.pos/whites.length)*100}%;" onmousedown="event.stopPropagation();playKey(${rootMidi()+b.semi},this)">${b.h}</button>`).join('');
 }
-
 function playKey(midi, el) {
-  playTone(midi, 0.72, 0.25);
+  playSungTone(midi, 0.65, 'aa', 0.24);
   if (el) { el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 180); }
 }
-
 document.addEventListener('keydown', (e) => {
   if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
   const map = { a:0, w:1, s:2, e:3, d:4, f:5, t:6, g:7, y:8, h:9, u:10, j:11, k:12, l:14 };
   const s = map[e.key.toLowerCase()];
-  if (s !== undefined) {
-    playTone(rootMidi() + s, 0.6, 0.22);
-    const el = document.getElementById(`kw-${s}`) || document.getElementById(`kb-${s}`);
-    if (el) { el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 180); }
-  }
+  if (s !== undefined) playKey(rootMidi() + s, document.getElementById(`kw-${s}`) || document.getElementById(`kb-${s}`));
 });
 
 /* Ear Training */
 function playEarQuestion() {
   const pool = [0, 2, 4, 5, 7];
-  const ans = pool[Math.floor(Math.random() * pool.length)];
-  state.earAnswer = ans;
+  state.earAnswer = pool[Math.floor(Math.random() * pool.length)];
   replayEarQuestion();
   document.getElementById('earPrompt').textContent = 'Which note relative to the root did you hear?';
   document.getElementById('earOptions').innerHTML = pool.map(s =>
-    `<button class="btn-secondary btn-sm" onclick="guessEar(${s})">${formatNoteLabel(rootMidi() + s)}</button>`
+    `<button class="btn-secondary btn-sm" onclick="guessEar(${s})">${formatNoteLabel(rootMidi()+s)}</button>`
   ).join('');
 }
 function replayEarQuestion() {
   if (state.earAnswer === null) { playEarQuestion(); return; }
-  playTone(rootMidi(), 0.35, 0.16);
-  setTimeout(() => playTone(rootMidi() + state.earAnswer, 0.65, 0.24), 420);
+  playSungTone(rootMidi(), 0.36, 'aa', 0.18);
+  setTimeout(() => playSungTone(rootMidi() + state.earAnswer, 0.65, 'aa', 0.26), 440);
 }
 function guessEar(s) {
   if (state.earAnswer === null) return;
   if (s === state.earAnswer) {
     state.earScore += 10; state.earStreak += 1;
-    document.getElementById('earPrompt').textContent = '✅ Spot on! Press "Play Note" for the next one.';
-    toast('+10 points!');
+    document.getElementById('earPrompt').textContent = '✅ Correct! Press "Play Note" for the next one.';
   } else {
     state.earStreak = 0;
-    document.getElementById('earPrompt').textContent = `Close! That was ${formatNoteLabel(rootMidi() + state.earAnswer)}.`;
+    document.getElementById('earPrompt').textContent = `That was ${formatNoteLabel(rootMidi()+state.earAnswer)}. Try again!`;
   }
   state.earAnswer = null;
   document.getElementById('earScoreBadge').textContent = `Score: ${state.earScore} • Streak: ${state.earStreak}`;
@@ -1583,218 +1665,114 @@ function guessEar(s) {
 
 /* Progress */
 function switchProgressTab(sub) {
-  ['overview','path','history'].forEach(s => { document.getElementById('prog-' + s).style.display = s === sub ? 'block' : 'none'; });
+  ['overview','history'].forEach(s => { document.getElementById('prog-' + s).style.display = s === sub ? 'block' : 'none'; });
   document.querySelectorAll('.subtab').forEach(t => t.classList.toggle('active', t.dataset.sub === sub));
   if (sub === 'overview') drawTrendCanvas();
 }
-
 function renderTakes() {
   document.getElementById('kpiTakes').textContent = state.takes.length;
   const el = document.getElementById('takeHistoryList');
-  if (!state.takes.length) {
-    el.innerHTML = '<p class="muted">No takes saved yet. Click <strong>Record Take</strong> on the Home page to save your first vocal take.</p>';
-    return;
-  }
-  el.innerHTML = state.takes.map(t => {
-    const audioHTML = t.audioBlob
-      ? `<audio controls src="${URL.createObjectURL(t.audioBlob)}" style="height:28px;max-width:200px;"></audio>`
-      : '';
-    return `<div class="routine-item">
-      <div>
-        <div style="font-weight:700;font-size:13px;">${t.title}</div>
-        <div class="muted" style="font-size:11px;">${t.timestamp} • Root: ${t.root} • ${t.duration}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        ${audioHTML}
-        <span class="badge mint tabular">${t.accuracy}% In-Tune</span>
-        <button class="muted" onclick="deleteTake(${t.id})" title="Delete">✕</button>
-      </div>
-    </div>`;
-  }).join('');
+  if (!state.takes.length) { el.innerHTML = '<p class="muted">No takes saved yet. Click <strong>Record Take</strong> on Home to save your first practice take.</p>'; return; }
+  el.innerHTML = state.takes.map(t => `<div class="routine-item">
+    <div><div style="font-weight:700;font-size:13px;">${t.title}</div><div class="muted" style="font-size:11px;">${t.timestamp} • Sa: ${t.root} • ${t.duration}</div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      ${t.audioBlob ? `<audio controls src="${URL.createObjectURL(t.audioBlob)}" style="height:28px;max-width:190px;"></audio>` : ''}
+      <span class="badge mint tabular">${t.accuracy}%</span>
+      <button class="muted" onclick="deleteTake(${t.id})">✕</button>
+    </div>
+  </div>`).join('');
 }
-
-function renderMilestones() {
-  document.getElementById('milestoneList').innerHTML = MILESTONES.map(m => `
-    <div class="routine-item ${m.status === 'done' ? 'done' : ''}">
-      <div class="routine-left">
-        <div class="check-circle">${m.status === 'done' ? '✓' : m.status === 'active' ? '•' : ''}</div>
-        <div><div style="font-weight:700;font-size:13px;">${m.title}</div><div class="muted" style="font-size:12px;">${m.desc}</div></div>
-      </div>
-      <span class="badge ${m.status === 'done' ? 'mint' : m.status === 'active' ? 'blue' : ''}">${m.status}</span>
-    </div>`).join('');
-}
-
 function drawTrendCanvas() {
-  const c = document.getElementById('trendCanvas');
-  if (!c) return;
-  const ctx = c.getContext('2d');
-  const w = c.width, h = c.height;
+  const c = document.getElementById('trendCanvas'); if (!c) return;
+  const ctx = c.getContext('2d'), w = c.width, h = c.height;
   ctx.clearRect(0, 0, w, h);
-  const vals = [68, 72, 74, 79, 77, 84, 82];
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, 'rgba(52,211,153,0.28)');
-  grad.addColorStop(1, 'rgba(52,211,153,0.0)');
-  ctx.beginPath();
+  const vals = state.takes.length ? state.takes.slice(0, 7).reverse().map(t => t.accuracy) : [68, 72, 75, 79, 82];
+  ctx.strokeStyle = '#34D399'; ctx.lineWidth = 3; ctx.beginPath();
   vals.forEach((v, i) => {
-    const x = 44 + (i * (w - 88)) / (vals.length - 1);
-    const y = h - 32 - ((v - 50) / 50) * (h - 68);
+    const x = 44 + (i * (w - 88)) / Math.max(1, vals.length - 1);
+    const y = h - 30 - (v / 100) * (h - 60);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = '#34D399'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.lineTo(w - 44, h - 32); ctx.lineTo(44, h - 32); ctx.closePath();
-  ctx.fillStyle = grad; ctx.fill();
+  ctx.stroke();
   vals.forEach((v, i) => {
-    const x = 44 + (i * (w - 88)) / (vals.length - 1);
-    const y = h - 32 - ((v - 50) / 50) * (h - 68);
+    const x = 44 + (i * (w - 88)) / Math.max(1, vals.length - 1);
+    const y = h - 30 - (v / 100) * (h - 60);
     ctx.fillStyle = '#E8B84E'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#B0BCD4'; ctx.font = '700 12px Inter, sans-serif'; ctx.fillText(v + '%', x - 12, y - 12);
+    ctx.fillStyle = '#B0BCD4'; ctx.font = '700 12px Inter, sans-serif'; ctx.fillText(v + '%', x - 12, y - 10);
   });
 }
 
 function updateKPIs() {
   document.getElementById('kpiStreak').textContent = state.streak + ' days';
   document.getElementById('kpiMinutes').textContent = state.minutes + ' min';
-  document.getElementById('homeStreakBadge').textContent = `🔥 ${state.streak}-Day Streak • Live Local Studio`;
-  document.getElementById('certStreak').textContent = state.streak;
+  document.getElementById('homeStreakBadge').textContent = `🔥 ${state.streak}-Day Streak • Local-First PWA`;
+  const rText = (state.rangeLowMidi !== null && state.rangeHighMidi !== null)
+    ? `${absNoteName(state.rangeLowMidi)} – ${absNoteName(state.rangeHighMidi)}`
+    : 'Not measured yet';
+  document.getElementById('heroRangeText').textContent = rText;
+  document.getElementById('profRange').textContent = rText;
+  document.getElementById('kpiRange').textContent = (state.rangeLowMidi !== null && state.rangeHighMidi !== null) ? rText : 'Not measured';
 }
 
-/* Settings, Profile & Theme */
 function setTheme(t) {
   state.theme = t; document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('ap_theme', t);
   document.querySelectorAll('.theme-swatch').forEach(s => s.classList.toggle('active', s.dataset.t === t));
-  toast('Theme changed to ' + t);
 }
-
 function saveSettings() {
   state.tolerance = parseInt(document.getElementById('skillSelect').value, 10);
-  state.style = document.getElementById('styleSelect').value;
   state.a4 = parseInt(document.getElementById('a4Slider').value, 10);
   state.gate = parseInt(document.getElementById('gateSlider').value, 10);
-  state.listenMode = document.getElementById('listenMode').value;
   localStorage.setItem('ap_tol', state.tolerance);
-  localStorage.setItem('ap_style', state.style);
   localStorage.setItem('ap_a4', state.a4);
   localStorage.setItem('ap_gate', state.gate);
-  localStorage.setItem('ap_listen', state.listenMode);
   document.getElementById('a4Val').textContent = state.a4 + ' Hz';
   document.getElementById('heroA4').textContent = state.a4;
-  document.getElementById('heroTol').textContent = '±' + state.tolerance + '¢';
-  document.getElementById('gateVal').textContent = state.gate < 14 ? 'High' : state.gate < 26 ? 'Medium' : 'Low';
+  document.getElementById('gateVal').textContent = (state.gate / 1000).toFixed(3) + ' RMS';
 }
-
-function saveProfileName() {
-  const val = document.getElementById('profileNameInput').value.trim() || 'Singer';
-  state.userName = val; localStorage.setItem('ap_name', val);
-  document.getElementById('greetingName').textContent = val;
-  document.getElementById('certName').textContent = val;
-  document.getElementById('profileBtn').textContent = val;
-  closeModal('signInModal');
-  toast('Welcome, ' + val + '!');
-}
-
 function renderKeyPicker() {
   document.getElementById('keyPickerGrid').innerHTML = NOTE_NAMES.map((n, i) =>
     `<button class="btn-secondary btn-sm" style="${state.rootIndex===i?'border-color:var(--accent);color:var(--accent)':''}" onclick="setRootIndex(${i})">${n}</button>`
   ).join('');
 }
-function setRootIndex(i) { state.rootIndex = i; localStorage.setItem('ap_rootIdx', i); updateRootLabels(); renderKeyPicker(); toast('Root key set to ' + noteNameRoot()); }
-function setRootOctave(o) { state.rootOctave = o; localStorage.setItem('ap_rootOct', o); updateRootLabels(); toast('Octave set to ' + o); }
+function setRootIndex(i) { state.rootIndex = i; localStorage.setItem('ap_rootIdx', i); updateRootLabels(); renderKeyPicker(); toast('Sa / Root set to ' + noteNameRoot()); }
+function setRootOctave(o) { state.rootOctave = o; localStorage.setItem('ap_rootOct', o); updateRootLabels(); }
 function updateRootLabels() {
   const r = noteNameRoot();
-  ['navRootLabel','heroRootText','libRootText','jamRootText','profRoot','certRoot','earRootHint'].forEach(id => {
+  ['navRootLabel','heroRootText','libRootText','jamRootText','profRoot','earRootHint'].forEach(id => {
     const el = document.getElementById(id); if (el) el.textContent = r;
   });
-  renderRoutine(); renderKeyboard();
-}
-
-/* 4-Step Quick Voice Check */
-const WIZARD_STEPS = [
-  { title: 'Step 1: Quiet Room Check', body: 'Stay quiet for a moment while we measure ambient room noise.', metric: 'Noise Floor: -52 dB (Clean)' },
-  { title: 'Step 2: Hold a Comfortable Note', body: 'Hum a relaxed "Mmm" on your most natural speaking/singing pitch.', metric: 'Detected Natural Root: ' },
-  { title: 'Step 3: Smooth Upward Scale', body: 'Glide comfortably upward on "Ah" without straining your throat.', metric: 'Upper Comfort: E5' },
-  { title: 'Step 4: Smooth Downward Scale', body: 'Glide gently downward to your lowest resonant note.', metric: 'Lower Comfort: G3' },
-];
-function openCoachWizard() { state.wizardStep = 0; renderWizard(); openModal('coachWizardModal'); }
-function renderWizard() {
-  document.getElementById('wizardDots').innerHTML = WIZARD_STEPS.map((_, i) =>
-    `<div class="step-dot ${i < state.wizardStep ? 'done' : i === state.wizardStep ? 'active' : ''}"></div>`
-  ).join('');
-  if (state.wizardStep >= WIZARD_STEPS.length) {
-    document.getElementById('wizardBody').innerHTML = `
-      <div style="text-align:center;padding:12px 0;">
-        <span class="badge mint">Check Complete</span>
-        <h3 style="margin:10px 0 6px;">Your Vocal Profile is Ready</h3>
-        <p class="muted">Natural Root: <strong>${noteNameRoot()}</strong> • Comfortable Range: <strong>G3 – E5</strong></p>
-        <button class="btn-primary" style="margin-top:16px;" onclick="closeModal('coachWizardModal');toast('Profile applied to My Studio!')">Apply to My Studio</button>
-      </div>`;
-    return;
-  }
-  const s = WIZARD_STEPS[state.wizardStep];
-  const metricText = state.wizardStep === 1 ? s.metric + noteNameRoot() : s.metric;
-  document.getElementById('wizardBody').innerHTML = `
-    <h4 style="font-size:17px;margin-bottom:6px;">${s.title}</h4>
-    <p class="text-2" style="margin-bottom:10px;">${s.body}</p>
-    <div class="meter-bar"><div class="meter-fill" id="wizardMeterFill"></div></div>
-    <div style="padding:12px;border-radius:10px;background:var(--bg-2);border:1px solid var(--border);margin:12px 0;" class="tabular">
-      <strong style="color:var(--mint)">●</strong> ${metricText}
-    </div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn-secondary" onclick="toggleMic()">🎤 Toggle Mic</button>
-      <button class="btn-primary" onclick="state.wizardStep++;renderWizard()">${state.wizardStep === 3 ? 'Finish Check' : 'Next Step →'}</button>
-    </div>`;
-}
-
-function submitCoachingRequest() {
-  const n = document.getElementById('coachName').value.trim() || state.userName;
-  document.getElementById('coachingForm').innerHTML = `
-    <div style="text-align:center;padding:14px 0;">
-      <span class="badge mint">Request Saved</span>
-      <h3 style="margin:10px 0 6px;">Thanks, ${n}!</h3>
-      <p class="muted">Your 20-minute trial request has been noted locally.</p>
-      <button class="btn-primary btn-sm" style="margin-top:14px;" onclick="closeModal('coachingModal')">Done</button>
-    </div>`;
+  updateKPIs(); renderRoutine(); renderKeyboard();
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
 function downloadReport() {
-  const txt = `AriaPulse Vocal Studio — Practice Summary\nSinger: ${state.userName}\nDate: ${new Date().toLocaleDateString()}\nRoot Key: ${noteNameRoot()}\nStreak: ${state.streak} days\nMinutes Practiced: ${state.minutes} min\nSaved Takes: ${state.takes.length}\nAvg In-Tune Accuracy: 82%\n`;
+  const rText = (state.rangeLowMidi !== null && state.rangeHighMidi !== null)
+    ? `${absNoteName(state.rangeLowMidi)} – ${absNoteName(state.rangeHighMidi)}` : 'Not measured';
+  const txt = `AriaPulse Vocal & Riyaaz Studio\nDate: ${new Date().toLocaleDateString()}\nBase Note (Sa/Root): ${noteNameRoot()}\nMeasured Natural Range: ${rText}\nStreak: ${state.streak} days\nMinutes: ${state.minutes}\nSaved Takes: ${state.takes.length}\n`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
-  a.download = 'AriaPulse_Practice_Report.txt';
-  a.click();
-  toast('Report downloaded!');
+  a.download = 'AriaPulse_Riyaaz_Report.txt'; a.click();
 }
-
 function clearAllLocalData() {
-  if (!confirm('Clear all saved takes and local preferences?')) return;
+  if (!confirm('Clear all saved takes and local measurements?')) return;
   localStorage.clear();
-  if (db) { db.transaction('takes', 'readwrite').objectStore('takes').clear(); }
+  if (db) db.transaction('takes', 'readwrite').objectStore('takes').clear();
   location.reload();
 }
 
-/* Boot */
 (async function init() {
-  document.getElementById('greetingName').textContent = state.userName;
-  document.getElementById('certName').textContent = state.userName;
-  document.getElementById('profileBtn').textContent = state.userName;
-  document.getElementById('profileNameInput').value = state.userName;
   setTheme(state.theme);
   setNotation(state.notation);
   document.getElementById('a4Slider').value = state.a4;
   document.getElementById('gateSlider').value = state.gate;
   document.getElementById('skillSelect').value = state.tolerance;
-  document.getElementById('styleSelect').value = state.style;
-  document.getElementById('listenMode').value = state.listenMode;
   saveSettings();
   updateRootLabels();
   renderKeyPicker();
   renderLibrary();
-  renderMilestones();
   resetBeatLeds();
-  updateKPIs();
   await initDB();
   drawTrendCanvas();
   requestAnimationFrame(pitchLoop);
