@@ -720,7 +720,23 @@
       </div>
 
       <div class="card">
-        <div class="section-title"><span>Audio Calibration</span></div>
+        <div class="section-title">
+          <span>Audio Calibration</span>
+          <button class="btn-secondary btn-sm" onclick="refreshAudioDevices()">↻ Refresh Devices</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="muted">Microphone Input</label>
+          <select id="micInputSelect" class="field" onchange="setInputDevice(this.value)">
+            <option value="">System Default Microphone</option>
+          </select>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="muted">Sound Output (Speakers / Headphones)</label>
+          <select id="audioOutputSelect" class="field" onchange="setOutputDevice(this.value)">
+            <option value="">System Default Output</option>
+          </select>
+          <div id="outputSupportNote" class="muted" style="font-size:11px;margin-top:4px;"></div>
+        </div>
         <div style="margin-bottom:12px;">
           <label class="muted">A4 Reference Pitch: <strong id="a4Val" class="tabular">440 Hz</strong></label>
           <input id="a4Slider" type="range" min="415" max="466" value="440" oninput="saveSettings()" />
@@ -1084,6 +1100,68 @@ function toggleDemoFollow() {
   toast(state.demoActive ? 'Auto-Sing tracking line active' : 'Auto-Sing stopped');
 }
 
+state.inputDeviceId = localStorage.getItem('ap_inputDevice') || '';
+state.outputDeviceId = localStorage.getItem('ap_outputDevice') || '';
+
+async function refreshAudioDevices() {
+  const inSel = document.getElementById('micInputSelect');
+  const outSel = document.getElementById('audioOutputSelect');
+  const note = document.getElementById('outputSupportNote');
+  if (!inSel || !outSel) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+    if (note) note.textContent = 'Device selection requires HTTPS or localhost.';
+    return;
+  }
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const inputs = devices.filter(d => d.kind === 'audioinput');
+    const outputs = devices.filter(d => d.kind === 'audiooutput');
+    inSel.innerHTML = '<option value="">System Default Microphone</option>' +
+      inputs.map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === state.inputDeviceId ? 'selected' : ''}>${d.label || 'Microphone ' + (i + 1)}</option>`).join('');
+    outSel.innerHTML = '<option value="">System Default Output</option>' +
+      outputs.map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === state.outputDeviceId ? 'selected' : ''}>${d.label || 'Speaker / Output ' + (i + 1)}</option>`).join('');
+    const canSink = typeof AudioContext !== 'undefined' && typeof (AudioContext.prototype.setSinkId) === 'function';
+    if (note) {
+      if (!canSink) note.textContent = 'Note: Your browser handles output routing via system settings (supported natively in Chrome/Edge).';
+      else if (inputs.every(d => !d.label)) note.textContent = 'Grant Live Mic access once to show full device names.';
+      else note.textContent = `${inputs.length} mic(s) • ${outputs.length} output(s) detected`;
+    }
+  } catch {}
+}
+
+async function setInputDevice(id) {
+  state.inputDeviceId = id;
+  localStorage.setItem('ap_inputDevice', id);
+  if (state.micActive) {
+    await toggleMic();
+    await toggleMic();
+  } else {
+    toast('Microphone input saved');
+  }
+}
+
+async function applyOutputSink(ctx) {
+  if (!state.outputDeviceId) return;
+  try {
+    if (ctx && typeof ctx.setSinkId === 'function') await ctx.setSinkId(state.outputDeviceId);
+  } catch {}
+  document.querySelectorAll('audio').forEach(el => {
+    try { if (typeof el.setSinkId === 'function') el.setSinkId(state.outputDeviceId); } catch {}
+  });
+}
+
+async function setOutputDevice(id) {
+  state.outputDeviceId = id;
+  localStorage.setItem('ap_outputDevice', id);
+  await applyOutputSink(audioCtx);
+  toast('Sound output updated');
+}
+
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+  navigator.mediaDevices.addEventListener('devicechange', refreshAudioDevices);
+}
+window.addEventListener('DOMContentLoaded', refreshAudioDevices);
+
 async function toggleMic() {
   if (state.micActive) {
     if (micStream) micStream.getTracks().forEach(t => t.stop());
@@ -1092,15 +1170,21 @@ async function toggleMic() {
   }
   try {
     const ctx = getAudioCtx();
-    micStream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false }
-    });
+    await applyOutputSink(ctx);
+    const audioConstraints = {
+      echoCancellation: true,
+      noiseSuppression: false,
+      autoGainControl: false
+    };
+    if (state.inputDeviceId) audioConstraints.deviceId = { ideal: state.inputDeviceId };
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
     const src = ctx.createMediaStreamSource(micStream);
     analyser = ctx.createAnalyser();
     analyser.fftSize = 4096;
     src.connect(analyser);
     state.micActive = true; state.demoActive = false;
     updateMicBadge();
+    refreshAudioDevices();
     toast('🎤 Live mic connected (raw pitch mode)');
   } catch {
     state.demoActive = true;
@@ -1776,6 +1860,190 @@ function clearAllLocalData() {
   await initDB();
   drawTrendCanvas();
   requestAnimationFrame(pitchLoop);
+})();
+</script>
+
+<!-- ==================== DEV MODE: LIVE DEVICE PREVIEW ==================== -->
+<style>
+  .dev-fab {
+    position: fixed; bottom: 18px; left: 18px; z-index: 300;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 14px; border-radius: 999px;
+    background: rgba(14, 18, 30, 0.9); color: #F8FAFC;
+    border: 1px solid rgba(139, 149, 255, 0.55);
+    box-shadow: 0 8px 26px rgba(0,0,0,0.55), 0 0 0 2px rgba(139,149,255,0.12);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    backdrop-filter: blur(12px); transition: transform 0.14s, border-color 0.14s;
+  }
+  .dev-fab:hover { transform: translateY(-2px); border-color: #E8B84E; }
+  @media (max-width: 640px) { .dev-fab { bottom: 78px; left: 12px; padding: 7px 12px; font-size: 11px; } }
+
+  .dev-panel {
+    position: fixed; bottom: 64px; left: 18px; z-index: 301;
+    width: 290px; padding: 14px; border-radius: 16px;
+    background: rgba(12, 16, 28, 0.96); color: #F8FAFC;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 20px 54px rgba(0,0,0,0.65);
+    backdrop-filter: blur(18px);
+    display: none; flex-direction: column; gap: 10px;
+  }
+  .dev-panel.open { display: flex; }
+  .dev-panel-title { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #E8B84E; }
+  .dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dev-btn {
+    padding: 8px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: #CBD5E1; text-align: left; transition: all 0.12s;
+  }
+  .dev-btn:hover { border-color: #E8B84E; color: #FFFFFF; }
+  .dev-btn.active { background: rgba(232,184,78,0.18); border-color: #E8B84E; color: #E8B84E; }
+  .dev-btn small { display: block; font-size: 10px; color: #94A3B8; font-weight: 500; margin-top: 1px; }
+
+  .dev-stage {
+    position: fixed; inset: 0; z-index: 250;
+    background: radial-gradient(circle at 50% 25%, #161F36 0%, #050812 80%);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 58px 20px 24px; overflow: auto;
+  }
+  .dev-stage.open { display: flex; }
+  .dev-stage-bar {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 260;
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(12,16,28,0.92); border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-size: 12px; font-weight: 700; color: #F8FAFC;
+  }
+  .dev-device-frame {
+    position: relative; background: #020617; border-radius: 42px;
+    padding: 14px; border: 3px solid #334155;
+    box-shadow: 0 34px 90px rgba(0,0,0,0.75), inset 0 0 0 2px rgba(255,255,255,0.06);
+    transform-origin: center center; transition: width 0.2s ease, height 0.2s ease, transform 0.15s ease;
+  }
+  .dev-device-frame.android { border-radius: 28px; border-color: #475569; padding: 10px; }
+  .dev-device-frame.tablet { border-radius: 26px; padding: 14px; }
+  .dev-notch {
+    position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 5;
+    width: 96px; height: 22px; border-radius: 999px; background: #000000; pointer-events: none;
+  }
+  .dev-punch {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 5;
+    width: 12px; height: 12px; border-radius: 50%; background: #000000; border: 1px solid #1E293B; pointer-events: none;
+  }
+  .dev-iframe { width: 100%; height: 100%; border: none; border-radius: 28px; background: #080D1A; display: block; }
+  .dev-device-frame.android .dev-iframe { border-radius: 18px; }
+  .dev-device-frame.tablet .dev-iframe { border-radius: 14px; }
+</style>
+
+<button class="dev-fab" id="devFab" onclick="toggleDevPanel()" title="Open Interactive Device Preview">DEV ⚙</button>
+
+<div class="dev-panel" id="devPanel">
+  <div class="dev-panel-title">
+    <span>Device Preview Mode</span>
+    <button onclick="toggleDevPanel()" style="color:#94A3B8;font-size:16px;">×</button>
+  </div>
+  <div class="dev-grid">
+    <button class="dev-btn active" data-dev="desktop" onclick="setDevDevice('desktop')">Desktop / Full<small>Live responsive</small></button>
+    <button class="dev-btn" data-dev="iphone" onclick="setDevDevice('iphone')">iPhone 15 Pro<small>393 × 852 • iOS</small></button>
+    <button class="dev-btn" data-dev="android" onclick="setDevDevice('android')">Pixel 8<small>412 × 915 • Android</small></button>
+    <button class="dev-btn" data-dev="ipad" onclick="setDevDevice('ipad')">iPad Air<small>768 × 1024 • Tablet</small></button>
+    <button class="dev-btn" data-dev="ipadpro" onclick="setDevDevice('ipadpro')" style="grid-column:span 2;">iPad Pro Landscape<small>1024 × 768 • Tablet</small></button>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button class="dev-btn" style="flex:1;text-align:center;" onclick="rotateDevDevice()">↻ Rotate</button>
+    <button class="dev-btn" style="flex:1;text-align:center;" onclick="setDevDevice('desktop')">✕ Exit Frame</button>
+  </div>
+  <div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#94A3B8;margin-bottom:4px;">
+      <span>Frame Zoom</span><span id="devScaleVal" class="tabular">85%</span>
+    </div>
+    <input type="range" id="devScaleSlider" min="50" max="100" value="85" oninput="updateDevScale(this.value)" />
+  </div>
+</div>
+
+<div class="dev-stage" id="devStage">
+  <div class="dev-stage-bar">
+    <span id="devStageLabel" style="color:#E8B84E;">iPhone 15 Pro • 393 × 852</span>
+    <button class="btn-secondary btn-sm" style="padding:4px 9px;font-size:11px;" onclick="rotateDevDevice()">↻ Rotate</button>
+    <button class="btn-secondary btn-sm" style="padding:4px 9px;font-size:11px;" onclick="setDevDevice('desktop')">Exit</button>
+  </div>
+  <div class="dev-device-frame" id="devFrame">
+    <div id="devCutout" class="dev-notch"></div>
+    <iframe id="devIframe" class="dev-iframe" title="AriaPulse Device Preview"></iframe>
+  </div>
+</div>
+
+<script>
+(function initDevMode() {
+  // Hide Dev Mode FAB inside preview iframe to prevent nesting
+  if (new URLSearchParams(location.search).get('preview') === '1') {
+    document.getElementById('devFab').style.display = 'none';
+    document.getElementById('devPanel').style.display = 'none';
+    document.getElementById('devStage').style.display = 'none';
+    return;
+  }
+
+  const DEVICES = {
+    desktop: null,
+    iphone:  { label: 'iPhone 15 Pro (iOS)', w: 393, h: 852, cls: '', cutout: 'dev-notch' },
+    android: { label: 'Pixel 8 (Android)',   w: 412, h: 915, cls: 'android', cutout: 'dev-punch' },
+    ipad:    { label: 'iPad Air (iPadOS)',   w: 768, h: 1024, cls: 'tablet', cutout: '' },
+    ipadpro: { label: 'iPad Pro Landscape',  w: 1024, h: 768, cls: 'tablet', cutout: '' },
+  };
+  let current = 'desktop';
+  let rotated = false;
+  let scale = 85;
+
+  window.toggleDevPanel = function() {
+    document.getElementById('devPanel').classList.toggle('open');
+  };
+
+  window.setDevDevice = function(key) {
+    current = key; rotated = false;
+    document.querySelectorAll('[data-dev]').forEach(b => b.classList.toggle('active', b.dataset.dev === key));
+    const stage = document.getElementById('devStage');
+    const frame = document.getElementById('devFrame');
+    const iframe = document.getElementById('devIframe');
+    const cutout = document.getElementById('devCutout');
+    if (key === 'desktop') {
+      stage.classList.remove('open');
+      document.body.style.overflow = '';
+      return;
+    }
+    const d = DEVICES[key];
+    if (!iframe.src) iframe.src = './index.html?preview=1';
+    frame.className = 'dev-device-frame ' + d.cls;
+    cutout.className = d.cutout;
+    cutout.style.display = d.cutout ? 'block' : 'none';
+    applyDims(d);
+    stage.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    // Auto-scale nicely for tall frames on smaller laptop screens
+    const autoScale = Math.min(95, Math.max(55, Math.round(Math.min((window.innerHeight - 120) / (d.h + 28), (window.innerWidth - 80) / (d.w + 28)) * 100)));
+    scale = autoScale;
+    document.getElementById('devScaleSlider').value = autoScale;
+    updateDevScale(autoScale);
+  };
+
+  window.rotateDevDevice = function() {
+    if (current === 'desktop') return;
+    rotated = !rotated;
+    applyDims(DEVICES[current]);
+  };
+
+  function applyDims(d) {
+    const w = rotated ? d.h : d.w;
+    const h = rotated ? d.w : d.h;
+    const frame = document.getElementById('devFrame');
+    frame.style.width = (w + 28) + 'px';
+    frame.style.height = (h + 28) + 'px';
+    document.getElementById('devStageLabel').textContent = `${d.label} • ${w} × ${h}`;
+  }
+
+  window.updateDevScale = function(val) {
+    scale = parseInt(val, 10);
+    document.getElementById('devScaleVal').textContent = scale + '%';
+    document.getElementById('devFrame').style.transform = `scale(${scale / 100})`;
+  };
 })();
 </script>
 </body>
