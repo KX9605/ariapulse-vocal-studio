@@ -12,27 +12,27 @@
 <link rel="apple-touch-icon" href="./icon-192.png" />
 <style>
   :root, [data-theme="midnight"] {
-    --bg: #080D1A;
-    --bg-2: #10172A;
-    --card: #141D33;
-    --card-2: #1B2642;
+    --bg: #090B0F;
+    --bg-2: #0F131B;
+    --card: #131822;
+    --card-2: #1A202E;
     --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(232, 184, 78, 0.45);
-    --accent: #E8B84E;
-    --accent-2: #F7D786;
-    --accent-soft: rgba(232, 184, 78, 0.14);
-    --blue: #5B8DEF;
-    --mint: #34D399;
-    --mint-soft: rgba(52, 211, 153, 0.14);
-    --warn: #FBBF24;
-    --danger: #F87171;
-    --text: #F8FAFC;
-    --text-2: #B0BCD4;
-    --muted: #6E7B98;
-    --nav-bg: rgba(8, 13, 26, 0.88);
-    --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-    --canvas-bg: #060A15;
-    --radius: 16px;
+    --border-strong: rgba(217, 164, 65, 0.48);
+    --accent: #D9A441;
+    --accent-2: #E6BA60;
+    --accent-soft: rgba(217, 164, 65, 0.14);
+    --blue: #60A5FA;
+    --mint: #22C55E;
+    --mint-soft: rgba(34, 197, 94, 0.14);
+    --warn: #F59E0B;
+    --danger: #EF4444;
+    --text: #F3F4F6;
+    --text-2: #A6B0C3;
+    --muted: #6C768B;
+    --nav-bg: rgba(9, 11, 15, 0.90);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    --canvas-bg: #0B0D12;
+    --radius: 14px;
   }
   [data-theme="dark"] {
     --bg: #070709; --bg-2: #101014; --card: #151519; --card-2: #1D1D22;
@@ -145,21 +145,21 @@
 
   .btn-primary {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    padding: 10px 18px; border-radius: 11px;
-    background: linear-gradient(135deg, var(--accent-2), var(--accent));
-    color: #0B1020; font-size: 13.5px; font-weight: 700;
-    box-shadow: 0 6px 18px rgba(232,184,78,0.22);
-    transition: transform 0.12s, filter 0.12s;
+    padding: 9px 16px; border-radius: 10px;
+    background: var(--accent);
+    color: #090B0F; font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: transform 0.12s, background 0.12s;
   }
   [data-theme="light"] .btn-primary { color: #FFFFFF; }
-  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-primary:hover { background: var(--accent-2); transform: translateY(-1px); }
   .btn-secondary {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    padding: 9px 14px; border-radius: 11px;
-    background: var(--bg-2); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 10px;
+    background: var(--card-2); border: 1px solid var(--border);
     color: var(--text); font-size: 13px; font-weight: 600; transition: all 0.14s ease;
   }
-  .btn-secondary:hover { border-color: var(--accent); background: var(--card-2); }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.22); background: #222A3C; }
   .btn-secondary.active-state { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
   .btn-danger {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -185,6 +185,32 @@
   .muted { color: var(--muted); font-size: 13px; }
   .text-2 { color: var(--text-2); font-size: 14px; }
 
+  /* Original Live Coach Strip */
+  .coach-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 14px; margin-bottom: 12px; border-radius: 14px; min-height: 74px;
+    background: var(--bg-2); border: 1px solid var(--border);
+  }
+  .coach-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+  .coach-target-badge {
+    min-width: 52px; height: 48px; padding: 0 12px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 20px; font-weight: 900;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong);
+  }
+  .coach-cue { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; min-width: 140px; white-space: nowrap; }
+  .coach-cue.high { color: var(--warn); }
+  .coach-cue.low { color: var(--blue); }
+  .coach-cue.ok { color: var(--mint); }
+  .coach-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 420px; }
+  .coach-compare {
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    padding: 8px 12px; border-radius: 11px; background: var(--card); border: 1px solid var(--border);
+  }
+  .coach-pill { display: flex; flex-direction: column; align-items: center; width: 56px; }
+  .coach-pill span { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+  .coach-pill strong { font-size: 17px; font-weight: 900; line-height: 1.2; }
+  .coach-divider { width: 1px; height: 26px; background: var(--border); }
+
   /* Pitch Stage */
   .stage-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
   .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
@@ -204,9 +230,9 @@
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
     padding: 12px 16px; background: var(--bg-2); border-top: 1px solid var(--border);
   }
-  .readout { display: flex; align-items: center; gap: 14px; }
-  .readout-note { font-size: 30px; font-weight: 900; color: var(--accent); min-width: 64px; line-height: 1; }
-  .readout-meta { font-size: 12px; color: var(--text-2); }
+  .readout { display: flex; align-items: center; gap: 14px; min-width: 220px; }
+  .readout-note { font-size: 30px; font-weight: 900; color: var(--accent); width: 72px; text-align: center; line-height: 1; white-space: nowrap; }
+  .readout-meta { font-size: 12px; color: var(--text-2); min-width: 130px; white-space: nowrap; }
   .tuner-bar-wrap { flex: 1; min-width: 170px; max-width: 300px; }
   .tuner-track {
     position: relative; height: 8px; border-radius: 999px;
@@ -431,8 +457,8 @@
         </p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-primary" onclick="openCoachWizard()">🎯 Measure My Voice (Real)</button>
-        <button class="btn-secondary" onclick="toggleMic()">🎤 Live Mic</button>
+        <button class="btn-primary" onclick="openCoachWizard()">Measure My Voice</button>
+        <button class="btn-secondary" onclick="toggleMic()">Live Mic</button>
       </div>
     </div>
 
@@ -443,10 +469,30 @@
           <strong style="font-size:15px;">Live Pitch Stage</strong>
           <span class="badge mint" id="targetLabelBadge">Sa Re Ga Ma (Sargam)</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-secondary btn-sm" id="playDemoVoiceBtn" onclick="playSingingDemo()">▶ Demo Voice</button>
-          <button class="btn-secondary btn-sm" id="followDemoBtn" onclick="toggleDemoFollow()">🎵 Auto-Sing Line</button>
-          <button class="btn-secondary btn-sm" id="recordTakeBtn" onclick="toggleRecordTake()">● Record Take</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn-secondary btn-sm" id="playDemoVoiceBtn" onclick="playSingingDemo()">Demo</button>
+          <button class="btn-secondary btn-sm" id="toggleGuideBtn" onclick="toggleGuideBlocks()">Show Guide</button>
+          <input type="file" id="stageAudioFileInput" accept="audio/*" style="display:none;" onchange="handleStageAudioFile(this)" />
+          <button class="btn-primary btn-sm" id="trackFileBtn" onclick="document.getElementById('stageAudioFileInput').click()">Upload File</button>
+          <button class="btn-secondary btn-sm" id="fileMuteBtn" style="display:none;" onclick="toggleStageFileMute()">Audio On</button>
+          <button class="btn-danger btn-sm" id="stopStageBtn" style="display:none;" onclick="stopStageAudioFile()">Stop</button>
+          <button class="btn-secondary btn-sm" id="recordTakeBtn" onclick="toggleRecordTake()">Record</button>
+        </div>
+      </div>
+
+      <!-- Original Live Coach Strip -->
+      <div class="coach-strip" id="coachStrip">
+        <div class="coach-left">
+          <div class="coach-target-badge tabular" id="coachTargetBadge">Sa</div>
+          <div>
+            <div class="coach-cue" id="coachCueText">Ready to listen</div>
+            <div class="coach-sub tabular" id="coachCueSub">Use Live Mic or Track Audio File for real pitch tracking</div>
+          </div>
+        </div>
+        <div class="coach-compare tabular">
+          <div class="coach-pill"><span>You</span><strong id="coachYouNote" style="color:var(--mint)">--</strong></div>
+          <div class="coach-divider"></div>
+          <div class="coach-pill"><span>Target</span><strong id="coachSingNote" style="color:var(--accent)">Sa</strong></div>
         </div>
       </div>
 
@@ -571,8 +617,7 @@
         <p class="muted">Harmonic drone, rhythm loop &amp; chromatic harmonium locked to <strong id="jamRootText">C4</strong>.</p>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn-secondary btn-sm" onclick="toggleMic()">🎤 Live Mic</button>
-        <button class="btn-primary btn-sm" onclick="toggleDemoFollow()">🎵 Auto-Sing Overlay</button>
+        <button class="btn-primary btn-sm" onclick="toggleMic()">Live Mic</button>
       </div>
     </div>
 
@@ -1010,11 +1055,21 @@ function detectPitchAccurate(buf, sampleRate) {
   }
   if (bestLag <= minLag || bestLag >= maxLag || bestVal < 0.72) return -1;
 
-  // Parabolic interpolation around bestLag
-  const y0 = corr[bestLag - 1], y1 = corr[bestLag], y2 = corr[bestLag + 1];
+  // Pick the FIRST strong local peak (prevents 2T/3T sub-harmonic octave errors like 420 Hz -> 140 Hz)
+  const peakThreshold = Math.max(0.75, bestVal * 0.90);
+  let targetLag = bestLag;
+  for (let lag = minLag + 1; lag < maxLag; lag++) {
+    if (corr[lag] >= peakThreshold && corr[lag] >= corr[lag - 1] && corr[lag] >= corr[lag + 1]) {
+      targetLag = lag;
+      break;
+    }
+  }
+
+  // Parabolic interpolation around targetLag
+  const y0 = corr[targetLag - 1], y1 = corr[targetLag], y2 = corr[targetLag + 1];
   const denom = (2 * y1 - y0 - y2);
   const shift = denom !== 0 ? (y2 - y0) / (2 * denom) : 0;
-  const refinedLag = bestLag + Math.max(-0.5, Math.min(0.5, shift));
+  const refinedLag = targetLag + Math.max(-0.5, Math.min(0.5, shift));
   return sampleRate / refinedLag;
 }
 
@@ -1090,14 +1145,127 @@ function playSingingDemo() {
   toast(`Singing ${state.activeTargetLabel} in ${noteNameRoot()}`);
 }
 
-function toggleDemoFollow() {
-  state.demoActive = !state.demoActive;
-  if (state.demoActive && state.micActive) {
+/* Real Audio File Live Pitch Tracking (uses the SAME AnalyserNode + autocorrelation pipeline as Live Mic) */
+let fileAudioEl = null;
+let fileSourceNode = null;
+let fileGainNode = null;
+let fileMuted = false;
+
+async function handleStageAudioFile(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  stopStageAudioFile();
+  if (state.micActive) {
     if (micStream) micStream.getTracks().forEach(t => t.stop());
-    state.micActive = false; analyser = null;
+    state.micActive = false;
   }
-  updateMicBadge();
-  toast(state.demoActive ? 'Auto-Sing tracking line active' : 'Auto-Sing stopped');
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    const url = URL.createObjectURL(f);
+    fileAudioEl = new Audio(url);
+    fileAudioEl.crossOrigin = 'anonymous';
+    fileAudioEl.playsInline = true;
+    fileSourceNode = ctx.createMediaElementSource(fileAudioEl);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0;
+    fileGainNode = ctx.createGain();
+    fileGainNode.gain.value = fileMuted ? 0 : 1;
+    fileSourceNode.connect(analyser);
+    analyser.connect(fileGainNode);
+    fileGainNode.connect(ctx.destination);
+    fileAudioEl.addEventListener('ended', () => {
+      stopStageAudioFile();
+      toast('Audio file finished');
+    });
+    await fileAudioEl.play();
+    state.fileActive = true;
+    state.fileName = f.name;
+    state.demoActive = false;
+    state.pitchHistory = [];
+    updateMicBadge();
+    toast('Tracking real pitch from ' + f.name);
+  } catch (err) {
+    stopStageAudioFile();
+    toast('Could not play/track file. Try MP3, WAV, or M4A.');
+  }
+  input.value = '';
+}
+
+function stopStageAudioFile() {
+  if (fileAudioEl) {
+    try { fileAudioEl.pause(); fileAudioEl.src = ''; } catch {}
+    fileAudioEl = null;
+  }
+  if (fileSourceNode) { try { fileSourceNode.disconnect(); } catch {} fileSourceNode = null; }
+  if (fileGainNode) { try { fileGainNode.disconnect(); } catch {} fileGainNode = null; }
+  if (state.fileActive) {
+    state.fileActive = false;
+    state.fileName = '';
+    analyser = null;
+    updateMicBadge();
+  }
+}
+
+function toggleStageUrlBar() {
+  const bar = document.getElementById('stageUrlBar');
+  if (!bar) return;
+  const open = bar.style.display === 'none' || !bar.style.display;
+  bar.style.display = open ? 'flex' : 'none';
+  if (open) { const inp = document.getElementById('stageUrlInput'); if (inp) inp.focus(); }
+}
+
+async function handleStageAudioUrl() {
+  const inp = document.getElementById('stageUrlInput');
+  const url = inp ? inp.value.trim() : '';
+  if (!url) { toast('Paste a direct audio URL first.'); return; }
+  stopStageAudioFile();
+  if (state.micActive) {
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    state.micActive = false;
+  }
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    fileAudioEl = new Audio();
+    fileAudioEl.crossOrigin = 'anonymous';
+    fileAudioEl.src = url;
+    fileAudioEl.playsInline = true;
+    fileSourceNode = ctx.createMediaElementSource(fileAudioEl);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0;
+    fileGainNode = ctx.createGain();
+    fileGainNode.gain.value = fileMuted ? 0 : 1;
+    fileSourceNode.connect(analyser);
+    analyser.connect(fileGainNode);
+    fileGainNode.connect(ctx.destination);
+    fileAudioEl.addEventListener('ended', () => { stopStageAudioFile(); toast('Audio finished'); });
+    await fileAudioEl.play();
+    state.fileActive = true;
+    state.fileName = url.split('/').pop().split('?')[0] || 'audio link';
+    state.demoActive = false;
+    state.pitchHistory = [];
+    document.getElementById('stageUrlBar').style.display = 'none';
+    updateMicBadge();
+    toast('Tracking pitch from link');
+  } catch (err) {
+    stopStageAudioFile();
+    toast('Blocked by CORS or invalid link. Download the MP3/WAV and use 📁 File instead.');
+  }
+}
+
+function toggleStageFileMute() {
+  fileMuted = !fileMuted;
+  if (fileGainNode && audioCtx) fileGainNode.gain.setTargetAtTime(fileMuted ? 0 : 1, audioCtx.currentTime, 0.02);
+  const btn = document.getElementById('fileMuteBtn');
+  if (btn) btn.textContent = fileMuted ? '🔇 Muted' : '🔊 On';
+}
+
+function toggleDemoFollow() {
+  stopStageAudioFile();
+  toast('Auto-Sing fake line removed. Use Live Mic or Track Audio File for real tracking.');
 }
 
 state.inputDeviceId = localStorage.getItem('ap_inputDevice') || '';
@@ -1196,15 +1364,16 @@ async function toggleMic() {
 function updateMicBadge() {
   const btn = document.getElementById('micStatusBtn');
   const lbl = document.getElementById('micStatusLabel');
-  const follow = document.getElementById('followDemoBtn');
+  const muteBtn = document.getElementById('fileMuteBtn');
+  const stopBtn = document.getElementById('stopStageBtn');
+  const trackBtn = document.getElementById('trackFileBtn');
   btn.classList.remove('live', 'demo');
   if (state.micActive) { btn.classList.add('live'); lbl.textContent = 'Mic Live'; }
-  else if (state.demoActive) { btn.classList.add('demo'); lbl.textContent = 'Demo Line'; }
+  else if (state.fileActive) { btn.classList.add('live'); lbl.textContent = 'File Live'; }
   else { lbl.textContent = 'Mic Off'; }
-  if (follow) {
-    follow.textContent = state.demoActive ? '■ Stop Line' : '🎵 Auto-Sing Line';
-    follow.classList.toggle('active-state', state.demoActive);
-  }
+  if (muteBtn) muteBtn.style.display = state.fileActive ? 'inline-flex' : 'none';
+  if (stopBtn) stopBtn.style.display = state.fileActive ? 'inline-flex' : 'none';
+  if (trackBtn) trackBtn.textContent = state.fileActive ? 'Change File' : 'Upload File';
 }
 
 /* Drone / Tanpura */
@@ -1326,7 +1495,7 @@ let demoPhase = 0;
 function pitchLoop() {
   let detectedMidi = null, hz = 0, cents = 0;
 
-  if (state.micActive && analyser) {
+  if ((state.micActive || state.fileActive) && analyser) {
     const buf = new Float32Array(analyser.fftSize);
     analyser.getFloatTimeDomainData(buf);
     hz = detectPitchAccurate(buf, audioCtx.sampleRate);
@@ -1341,17 +1510,6 @@ function pitchLoop() {
     } else {
       state.medianBuf = [];
     }
-  } else if (state.demoActive) {
-    demoPhase += 0.024;
-    const t = state.activeTarget;
-    const idx = Math.floor(demoPhase / 1.35) % t.length;
-    state.activeNoteIdx = idx;
-    const targetMidi = rootMidi() + t[idx];
-    const vibrato = Math.sin(demoPhase * 6.5) * 0.11 + Math.sin(demoPhase * 1.8) * 0.05;
-    detectedMidi = targetMidi + vibrato;
-    hz = midiToFreq(detectedMidi);
-    cents = Math.round((detectedMidi - targetMidi) * 100);
-    state.meterLevel = 55 + Math.round(Math.sin(demoPhase * 5) * 15);
   } else {
     state.meterLevel = 0;
   }
@@ -1374,18 +1532,50 @@ function pitchLoop() {
   if (wMeter) wMeter.style.width = state.meterLevel + '%';
 
   const needle = document.getElementById('tunerNeedle');
+  const targetSeq = state.activeTarget && state.activeTarget.length ? state.activeTarget : [0];
+  const targetIdx = state.activeNoteIdx >= 0 ? state.activeNoteIdx : 0;
+  const targetMidiVal = rootMidi() + targetSeq[targetIdx % targetSeq.length];
+  const targetLbl = formatNoteLabel(targetMidiVal);
+  const cTargetBadge = document.getElementById('coachTargetBadge');
+  const cCueText = document.getElementById('coachCueText');
+  const cCueSub = document.getElementById('coachCueSub');
+  const cYou = document.getElementById('coachYouNote');
+  const cSing = document.getElementById('coachSingNote');
+  if (cTargetBadge) cTargetBadge.textContent = targetLbl;
+  if (cSing) cSing.textContent = targetLbl;
+
   if (detectedMidi) {
-    document.getElementById('readoutNote').textContent = formatNoteLabel(detectedMidi);
+    const youLbl = formatNoteLabel(detectedMidi);
+    document.getElementById('readoutNote').textContent = youLbl;
     document.getElementById('readoutHz').textContent = hz.toFixed(1) + ' Hz (' + absNoteName(detectedMidi) + ')';
     const st = Math.abs(cents) <= state.tolerance ? 'In Tune' : (cents > 0 ? 'Sharp' : 'Flat');
     document.getElementById('readoutCents').textContent = `${cents > 0 ? '+' : ''}${cents}¢ • ${st}`;
     document.getElementById('readoutAcc').textContent = acc + '%';
     if (needle) needle.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
+    if (cYou) cYou.textContent = youLbl;
+    const diffCents = Math.round((detectedMidi - targetMidiVal) * 100);
+    if (cCueText) {
+      cCueText.classList.remove('high', 'low', 'ok');
+      if (Math.abs(diffCents) <= state.tolerance) {
+        cCueText.textContent = '● On Pitch';
+        cCueText.classList.add('ok');
+      } else if (diffCents < 0) {
+        cCueText.textContent = '↑ Sing Higher';
+        cCueText.classList.add('high');
+      } else {
+        cCueText.textContent = '↓ Sing Lower';
+        cCueText.classList.add('low');
+      }
+    }
+    if (cCueSub) cCueSub.textContent = `${state.fileActive ? 'Tracking ' + (state.fileName || 'file') : 'Live mic'} • ${diffCents > 0 ? '+' : ''}${diffCents}¢ vs ${targetLbl}`;
   } else {
     document.getElementById('readoutNote').textContent = '--';
     document.getElementById('readoutHz').textContent = '0.0 Hz';
     document.getElementById('readoutCents').textContent = 'Waiting for voice…';
     if (needle) needle.style.left = '50%';
+    if (cYou) cYou.textContent = '--';
+    if (cCueText) { cCueText.classList.remove('high', 'low', 'ok'); cCueText.textContent = (state.micActive || state.fileActive) ? 'Listening…' : 'Ready to listen'; }
+    if (cCueSub) cCueSub.textContent = state.fileActive ? ('Playing ' + (state.fileName || 'audio file')) : (state.micActive ? 'Hum or sing a steady note' : 'Use Live Mic or Track Audio File for real pitch tracking');
   }
 
   drawPitchCanvas('homePitchCanvas');
@@ -1393,58 +1583,86 @@ function pitchLoop() {
   requestAnimationFrame(pitchLoop);
 }
 
+function toggleGuideBlocks() {
+  state.showGuideBlocks = !state.showGuideBlocks;
+  const btn = document.getElementById('toggleGuideBtn');
+  if (btn) {
+    btn.textContent = state.showGuideBlocks ? 'Hide Guide' : 'Show Guide';
+    btn.classList.toggle('active-state', state.showGuideBlocks);
+  }
+}
+
 function drawPitchCanvas(id) {
   const c = document.getElementById(id);
   if (!c || c.offsetParent === null) return;
   const ctx = c.getContext('2d');
   const w = c.width, h = c.height;
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#0B1224'); bg.addColorStop(1, '#050812');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0B0D12';
+  ctx.fillRect(0, 0, w, h);
 
   const minM = Math.min(rootMidi() - 2, state.rangeLowMidi ? state.rangeLowMidi - 1 : rootMidi() - 2);
   const maxM = Math.max(rootMidi() + 14, state.rangeHighMidi ? state.rangeHighMidi + 1 : rootMidi() + 14);
   const mapY = (m) => h - ((m - minM) / (maxM - minM)) * (h - 28) - 14;
 
-  // Gridlines
+  // Crisp gridlines
   ctx.font = '700 11px Inter, sans-serif';
   for (let m = minM; m <= maxM; m++) {
     const y = mapY(m);
     const semi = ((m - rootMidi()) % 12 + 12) % 12;
     const isRoot = semi === 0;
-    ctx.strokeStyle = isRoot ? 'rgba(232,184,78,0.45)' : 'rgba(255,255,255,0.06)';
+    ctx.strokeStyle = isRoot ? 'rgba(217,164,65,0.42)' : 'rgba(255,255,255,0.05)';
     ctx.lineWidth = isRoot ? 1.5 : 1;
     ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(w, y); ctx.stroke();
     if (isRoot || [2,4,5,7,9,11].includes(semi)) {
-      ctx.fillStyle = isRoot ? '#E8B84E' : '#6E7B98';
-      ctx.fillText(formatNoteLabel(m), 10, y + 4);
+      ctx.fillStyle = isRoot ? '#D9A441' : '#6C768B';
+      ctx.fillText(formatNoteLabel(m), 12, y + 4);
     }
   }
 
-  // Target guide blocks
-  const t = state.activeTarget;
-  const segW = (w - 68) / t.length;
-  t.forEach((semi, i) => {
-    const y = mapY(rootMidi() + semi);
-    const x = 60 + i * segW + 2;
-    const active = i === state.activeNoteIdx;
-    ctx.fillStyle = active ? 'rgba(232,184,78,0.45)' : 'rgba(91,141,239,0.20)';
-    ctx.strokeStyle = active ? '#E8B84E' : 'rgba(91,141,239,0.52)';
-    ctx.lineWidth = active ? 2 : 1;
-    ctx.beginPath();
-    ctx.roundRect(x, y - 9, Math.max(10, segW - 4), 18, 5);
-    ctx.fill(); ctx.stroke();
-    if (segW > 26) {
-      ctx.fillStyle = active ? '#FFFFFF' : '#B0BCD4';
-      ctx.font = '700 10px Inter, sans-serif';
-      ctx.fillText(formatNoteLabel(rootMidi() + semi), x + 6, y + 3.5);
-    }
-  });
+  // Optional solid target note blocks (auto-shown during Demo/Drills, clean grid for uploaded audio files)
+  if (state.showGuideBlocks || (!state.fileActive && state.activeNoteIdx >= 0)) {
+    const t = state.activeTarget;
+    const segW = (w - 68) / t.length;
+    t.forEach((semi, i) => {
+      const y = mapY(rootMidi() + semi);
+      const x = 60 + i * segW + 2;
+      const active = i === state.activeNoteIdx;
+      ctx.fillStyle = active ? '#D9A441' : '#1C2230';
+      ctx.strokeStyle = active ? '#F0C975' : '#2E374C';
+      ctx.lineWidth = active ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.roundRect(x, y - 10, Math.max(12, segW - 4), 20, 6);
+      ctx.fill(); ctx.stroke();
+      if (segW > 26) {
+        ctx.fillStyle = active ? '#090B0F' : '#CBD5E1';
+        ctx.font = '700 10.5px Inter, sans-serif';
+        ctx.fillText(formatNoteLabel(rootMidi() + semi), x + 7, y + 3.5);
+      }
+    });
+  }
 
-  // Live voice tracking line with glow
+  // Live voice tracking line with glow + crisp floating note badge right above the trace
   const hist = state.pitchHistory;
   const stepX = (w - 64) / 170;
   ctx.lineCap = 'round';
+  if (hist.length > 0 && hist[hist.length - 1]) {
+    const lastM = hist[hist.length - 1];
+    const lx = 60 + (hist.length - 1) * stepX;
+    const ly = mapY(lastM);
+    const lbl = formatNoteLabel(lastM);
+    ctx.font = '800 11px Inter, sans-serif';
+    const tw = ctx.measureText(lbl).width + 12;
+    const bx = Math.min(w - tw - 6, Math.max(60, lx - tw / 2));
+    const by = Math.max(4, ly - 26);
+    ctx.fillStyle = '#090B0F';
+    ctx.strokeStyle = '#22C55E';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw, 18, 9);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F3F4F6';
+    ctx.fillText(lbl, bx + 6, by + 12.5);
+  }
   for (let i = 1; i < hist.length; i++) {
     const prev = hist[i - 1], curr = hist[i];
     if (prev == null || curr == null) continue;
@@ -1551,6 +1769,46 @@ function applyMeasuredProfile() {
   toast('Real measured vocal profile saved!');
 }
 
+/* Estimate natural vocal range automatically from any uploaded file or direct CORS-enabled URL */
+async function estimateRangeFromAudio(file, url) {
+  const out = document.getElementById('wizardFileResult');
+  if (!file && !url) { toast('Select a file or paste a direct audio URL.'); return; }
+  if (out) out.innerHTML = 'Analyzing pitch frames locally…';
+  try {
+    const ctx = getAudioCtx();
+    let arrBuf;
+    if (file) {
+      arrBuf = await file.arrayBuffer();
+    } else {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      arrBuf = await res.arrayBuffer();
+    }
+    const audioBuf = await ctx.decodeAudioData(arrBuf);
+    const data = audioBuf.getChannelData(0), sr = audioBuf.sampleRate;
+    const step = Math.floor(sr * 0.08), midis = [];
+    for (let i = 0; i + 2048 < data.length; i += step) {
+      const hz = detectPitchAccurate(data.subarray(i, i + 2048), sr);
+      if (hz > 65 && hz < 1100) midis.push(freqToMidi(hz));
+    }
+    if (midis.length < 8) {
+      if (out) out.innerHTML = 'Not enough clear solo vocal frames detected. Try a dry vocal/acapella clip.';
+      return;
+    }
+    midis.sort((a, b) => a - b);
+    const low = Math.round(midis[Math.floor(midis.length * 0.1)]);
+    const med = Math.round(midis[Math.floor(midis.length * 0.5)]);
+    const high = Math.round(midis[Math.floor(midis.length * 0.9)]);
+    state.wizardMeasuredLow = low;
+    state.wizardMeasuredRoot = med;
+    state.wizardMeasuredHigh = high;
+    if (out) out.innerHTML = `Detected (${midis.length} frames): <strong>${absNoteName(low)} – ${absNoteName(high)}</strong> • Root <strong>${absNoteName(med)}</strong>
+      <button class="btn-primary btn-sm" style="margin-left:8px;" onclick="applyMeasuredProfile()">Save Range</button>`;
+  } catch (err) {
+    if (out) out.innerHTML = 'Could not decode audio (links blocked by CORS must be downloaded as MP3/WAV and uploaded).';
+  }
+}
+
 function renderWizard() {
   document.getElementById('wizardDots').innerHTML = [0,1,2,3].map(i =>
     `<div class="step-dot ${i < state.wizardStep ? 'done' : i === state.wizardStep ? 'active' : ''}"></div>`
@@ -1563,9 +1821,19 @@ function renderWizard() {
       <p class="text-2" style="font-size:13px;">Stay silent for 2 seconds so AriaPulse can measure your real room noise floor and set the noise gate automatically.</p>
       <div class="meter-bar"><div class="meter-fill" id="wizardMeterFill"></div></div>
       <div id="wStatus" class="muted" style="margin-bottom:12px;">Ready to measure ambient noise.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
         <button class="btn-secondary" onclick="toggleMic()">🎤 Live Mic</button>
         <button class="btn-primary" id="wMeasureBtn" onclick="startWizardMeasure('noise')">Start 2s Room Check</button>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:12px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Or estimate range from a solo vocal file / link</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <input type="file" id="wizardAudioFileInput" accept="audio/*" style="display:none;" onchange="estimateRangeFromAudio(this.files && this.files[0], null)" />
+          <button class="btn-secondary btn-sm" onclick="document.getElementById('wizardAudioFileInput').click()">📁 Upload Sample</button>
+          <input id="wizardUrlInput" type="url" placeholder="Direct audio URL (.mp3/.wav)" style="flex:1;min-width:160px;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-2);font-size:12px;" />
+          <button class="btn-secondary btn-sm" onclick="estimateRangeFromAudio(null, document.getElementById('wizardUrlInput').value.trim())">Analyze Link</button>
+        </div>
+        <div id="wizardFileResult" class="muted" style="margin-top:8px;font-size:12px;">Uses 10th/50th/90th percentile of detected pitch frames — no guided singing required.</div>
       </div>`;
   } else if (state.wizardStep === 1) {
     body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h4>Step 2: Find Your Base Note (Sa / Root)</h4>${modeTag}</div>
