@@ -907,7 +907,7 @@ function toast(msg) {
 
 /* PWA Service Worker & Install Prompt */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js').then((reg) => { reg.update().catch(() => {}); }).catch(() => {});
 }
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -1186,10 +1186,10 @@ async function toggleMic() {
     updateMicBadge();
     refreshAudioDevices();
     toast('🎤 Live mic connected (raw pitch mode)');
-  } catch {
-    state.demoActive = true;
+  } catch (err) {
+    state.micActive = false;
     updateMicBadge();
-    toast('Mic unavailable here — using Auto-Sing Demo Line instead.');
+    toast('Mic blocked or unavailable. Allow Microphone permission in your browser settings.');
   }
 }
 
