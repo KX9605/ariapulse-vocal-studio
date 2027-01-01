@@ -1,4 +1,4 @@
-const CACHE = 'ariapulse-v46';
+const CACHE = 'ariapulse-v53';
 const ASSETS = ['./index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

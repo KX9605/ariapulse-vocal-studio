@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>AriaPulse — Vocal &amp; Riyaaz Studio</title>
 <meta name="description" content="Installable riyaaz and vocal training PWA with real-time pitch tracking, accurate vocal range measurement, Sa Re Ga Ma / Do Re Mi demo voice, tanpura drone, and local-first progress tracking." />
-<meta name="theme-color" content="#090E1C" />
+<meta name="theme-color" content="#090B0F" />
+<meta property="og:title" content="AriaPulse — Vocal & Riyaaz Studio" />
+<meta property="og:description" content="Installable local-first vocal & riyaaz PWA with real-time pitch tracking, studio harmonium/tanpura samples, and vocal range measurement." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://kx9605.github.io/ariapulse-vocal-studio/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="AriaPulse — Vocal & Riyaaz Studio" />
+<meta name="twitter:description" content="Real-time pitch tracking, studio tanpura & harmonium, and local-first vocal training." />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -246,7 +253,15 @@
 
   /* Pitch Stage */
   .stage-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; max-width: 100%; }
+  @media (max-width: 520px) {
+    .coach-strip { flex-direction: column; align-items: stretch; gap: 10px; }
+    .coach-compare { justify-content: center; width: 100%; }
+    .coach-cue { min-width: 0; }
+    .coach-sub { max-width: 100%; }
+    .demo-pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .demo-pills .chip { flex-shrink: 0; }
+  }
   .chip {
     padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
     background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); transition: all 0.14s;
@@ -481,7 +496,7 @@
     <!-- Clean, Focused Header Strip -->
     <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
       <div>
-        <span class="badge tabular" id="homeStreakBadge">🔥 5-Day Streak • Local-First PWA</span>
+        <span class="badge tabular" id="homeStreakBadge">0-Day Streak • Local-First PWA</span>
         <h1 style="font-size:28px;font-weight:900;letter-spacing:-0.025em;margin-top:8px;line-height:1.18;">
           Practice <span style="color:var(--accent)">in tune</span>, every day.
         </h1>
@@ -499,11 +514,11 @@
     <div class="home-stats-strip tabular" aria-label="Practice stats">
       <div class="home-stat-card">
         <span class="home-stat-label">Streak</span>
-        <span class="home-stat-value" id="homeStatStreak" style="color:var(--accent)">5 days</span>
+        <span class="home-stat-value" id="homeStatStreak" style="color:var(--accent)">0 days</span>
       </div>
       <div class="home-stat-card">
         <span class="home-stat-label">Practice Time</span>
-        <span class="home-stat-value" id="homeStatMins">64 min</span>
+        <span class="home-stat-value" id="homeStatMins">0 min</span>
       </div>
       <div class="home-stat-card">
         <span class="home-stat-label">Saved Takes</span>
@@ -567,7 +582,7 @@
           <button id="cpPlayBtn" onclick="toggleStageFilePause()" aria-label="Play or Pause" style="width:32px;height:32px;border-radius:50%;background:var(--accent);color:#090B0F;display:grid;place-items:center;flex-shrink:0;">
             <svg id="cpPlayIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           </button>
-          <input id="cpSeek" type="range" min="0" max="100" value="0" step="0.1" oninput="seekCustomPlayer(this.value)" style="flex:1;min-width:100px;accent-color:var(--accent);cursor:pointer;height:4px;" />
+          <input id="cpSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Audio playback seek bar" oninput="seekCustomPlayer(this.value)" style="flex:1;min-width:100px;accent-color:var(--accent);cursor:pointer;height:4px;" />
           <button onclick="stopStageAudioFile()" aria-label="Replay from start" title="Replay from start" style="width:30px;height:30px;border-radius:8px;background:var(--bg-2);border:1px solid var(--border);color:var(--text-2);display:grid;place-items:center;flex-shrink:0;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
@@ -641,19 +656,6 @@
       </div>
 
       <div style="display:flex;flex-direction:column;gap:16px;">
-        <div class="card">
-          <div class="section-title">
-            <span>How Accuracy Works</span>
-            <span class="badge blue">No Fake Range</span>
-          </div>
-          <p class="text-2" style="font-size:13px;margin-bottom:10px;">
-            AriaPulse does <strong>not</strong> use a hardcoded vocal range. Until you run <strong>Measure My Voice</strong> with your live microphone, your range displays as <em>Not measured yet</em>.
-          </p>
-          <p class="muted" style="font-size:12px;">
-            Pitch tracking uses normalized autocorrelation + parabolic interpolation in your browser, smoothed with a 3-frame median filter to stop octave jumps. Zero audio leaves your device.
-          </p>
-        </div>
-
         <div class="card">
           <div class="section-title">
             <span>Audio-to-Notation Decoder</span>
@@ -736,7 +738,7 @@
           <button id="cpPlayBtn" onclick="toggleStageFilePause()" aria-label="Play or Pause" style="width:32px;height:32px;border-radius:50%;background:var(--accent);color:#090B0F;display:grid;place-items:center;flex-shrink:0;">
             <svg id="cpPlayIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           </button>
-          <input id="cpSeek" type="range" min="0" max="100" value="0" step="0.1" oninput="seekCustomPlayer(this.value)" style="flex:1;min-width:100px;accent-color:var(--accent);cursor:pointer;height:4px;" />
+          <input id="cpSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Audio playback seek bar" oninput="seekCustomPlayer(this.value)" style="flex:1;min-width:100px;accent-color:var(--accent);cursor:pointer;height:4px;" />
           <button onclick="stopStageAudioFile()" aria-label="Replay from start" title="Replay from start" style="width:30px;height:30px;border-radius:8px;background:var(--bg-2);border:1px solid var(--border);color:var(--text-2);display:grid;place-items:center;flex-shrink:0;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
@@ -1045,8 +1047,8 @@ const state = {
   gate: parseInt(localStorage.getItem('ap_gate') || '15', 10),
   notation: localStorage.getItem('ap_notation') || 'sargam',
   routineDone: JSON.parse(localStorage.getItem('ap_routine') || '{}'),
-  streak: parseInt(localStorage.getItem('ap_streak') || '5', 10),
-  minutes: parseInt(localStorage.getItem('ap_minutes') || '64', 10),
+  streak: parseInt(localStorage.getItem('ap_streak') || '0', 10),
+  minutes: parseInt(localStorage.getItem('ap_minutes') || '0', 10),
   activePreset: 'sargam',
   activeTarget: DEMO_PRESETS.sargam.notes,
   activeTargetLabel: DEMO_PRESETS.sargam.label,
@@ -1371,6 +1373,9 @@ async function handleStageAudioFile(input) {
     state.filePaused = false;
     state.fileName = f.name;
     state.demoActive = false;
+    state.showGuideBlocks = false;
+    const gBtn = document.getElementById('toggleGuideBtn');
+    if (gBtn) { gBtn.textContent = 'Show Guide'; gBtn.classList.remove('active-state'); }
     state.pitchHistory = [];
     state.sessionHistory = [];
     state.scrubOffset = null;
@@ -1398,6 +1403,8 @@ function clearStageAudioFile() {
     try { fileAudioEl.pause(); fileAudioEl.src = ''; } catch {}
     fileAudioEl = null;
   }
+  const wrap = document.getElementById('stagePlayerWrap');
+  if (wrap) wrap.style.display = 'none';
   if (fileSourceNode) { try { fileSourceNode.disconnect(); } catch {} fileSourceNode = null; }
   if (fileGainNode) { try { fileGainNode.disconnect(); } catch {} fileGainNode = null; }
   if (state.fileActive) {
@@ -1723,34 +1730,53 @@ function updateMicBadge() {
   if (trackBtn) trackBtn.textContent = state.fileActive ? 'Change File' : 'Upload File';
 }
 
-/* Drone / Tanpura */
-function toggleDrone() {
+/* Real CC0 Studio Tanpura Drone (falls back cleanly to synth while loading) */
+async function toggleDrone() {
   const btn = document.getElementById('droneToggleBtn');
   const badge = document.getElementById('droneStatusBadge');
   if (droneNodes) {
     droneNodes.forEach(n => { try { n.stop(); } catch {} });
     droneNodes = null; droneGain = null;
-    btn.textContent = '▶ Start Tanpura Drone';
+    btn.textContent = 'Start Tanpura Drone';
     badge.textContent = 'Stopped'; badge.className = 'badge tabular'; return;
   }
   const ctx = getAudioCtx();
-  const vol = (parseInt(document.getElementById('droneVol').value, 10) / 100) * 0.14;
-  const tuning = document.getElementById('droneTuning').value;
-  const intervals = tuning === 'pa-sa' ? [-12, -5, 0] : tuning === 'ma-sa' ? [-12, -7, 0] : [-12, 0, 12];
+  const vol = (parseInt(document.getElementById('droneVol').value, 10) / 100) * 0.42;
   droneGain = ctx.createGain();
   droneGain.gain.value = vol;
   droneGain.connect(ctx.destination);
-  droneNodes = intervals.map(iv => {
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    osc.type = 'sawtooth';
-    filter.type = 'lowpass'; filter.frequency.value = 560;
-    osc.frequency.value = midiToFreq(rootMidi() + iv);
-    osc.connect(filter); filter.connect(droneGain);
-    osc.start();
-    return osc;
-  });
-  btn.textContent = '■ Stop Tanpura Drone';
+  if (!sampleBuffers['tanpura-e']) {
+    try {
+      const res = await fetch('./audio/tanpura-e.wav');
+      if (res.ok) sampleBuffers['tanpura-e'] = await ctx.decodeAudioData(await res.arrayBuffer());
+    } catch {}
+  }
+  if (sampleBuffers['tanpura-e']) {
+    const src = ctx.createBufferSource();
+    src.buffer = sampleBuffers['tanpura-e'];
+    src.loop = true;
+    // Root sample is E3 (MIDI 52); shift cleanly to selected root
+    const targetLow = rootMidi() >= 55 ? rootMidi() - 12 : rootMidi();
+    src.playbackRate.value = Math.pow(2, (targetLow - 52) / 12) * (state.a4 / 440);
+    src.connect(droneGain);
+    src.start();
+    droneNodes = [src];
+  } else {
+    const tuning = document.getElementById('droneTuning').value;
+    const intervals = tuning === 'pa-sa' ? [-12, -5, 0] : tuning === 'ma-sa' ? [-12, -7, 0] : [-12, 0, 12];
+    droneGain.gain.value = vol * 0.35;
+    droneNodes = intervals.map(iv => {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      osc.type = 'sawtooth';
+      filter.type = 'lowpass'; filter.frequency.value = 560;
+      osc.frequency.value = midiToFreq(rootMidi() + iv);
+      osc.connect(filter); filter.connect(droneGain);
+      osc.start();
+      return osc;
+    });
+  }
+  btn.textContent = 'Stop Tanpura Drone';
   badge.textContent = 'Playing ' + noteNameRoot();
   badge.className = 'badge mint tabular';
 }
@@ -1801,25 +1827,32 @@ function updateBpm() {
   if (rhythmTimer) { toggleRhythm(); toggleRhythm(); }
 }
 
-/* Record Take */
+/* Record Take — requires active Live Mic, never saves silent takes */
 function toggleRecordTake() {
   const btn = document.getElementById('recordTakeBtn');
   if (!state.recordingTake) {
+    if (!state.micActive || !micStream) {
+      toggleMic();
+      return;
+    }
     state.recordingTake = true; state.takeSamples = []; audioChunks = [];
-    if (micStream && window.MediaRecorder) {
+    if (window.MediaRecorder) {
       try {
         mediaRecorder = new MediaRecorder(micStream);
         mediaRecorder.ondataavailable = (e) => { if (e.data.size) audioChunks.push(e.data); };
         mediaRecorder.start();
       } catch {}
-    } else if (!state.micActive && !state.demoActive) toggleDemoFollow();
-    btn.textContent = '■ Stop & Save'; btn.classList.add('btn-danger');
-    toast('Recording take…');
+    }
+    btn.textContent = 'Stop & Save'; btn.classList.add('btn-danger');
   } else {
     state.recordingTake = false;
-    btn.textContent = '● Record Take'; btn.classList.remove('btn-danger');
+    btn.textContent = 'Record'; btn.classList.remove('btn-danger');
+    if (state.takeSamples.length === 0) {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch {} }
+      return;
+    }
     const hits = state.takeSamples.reduce((a, b) => a + b, 0);
-    const acc = state.takeSamples.length ? Math.round((hits / state.takeSamples.length) * 100) : 0;
+    const acc = Math.round((hits / state.takeSamples.length) * 100);
     const dur = Math.max(2, Math.round(state.takeSamples.length / 20)) + 's';
     const done = (blob) => {
       saveTakeToDB({
@@ -1828,7 +1861,6 @@ function toggleRecordTake() {
         duration: dur, audioBlob: blob || null
       });
       state.minutes += 1; localStorage.setItem('ap_minutes', state.minutes); updateKPIs();
-      toast(`Take saved! In-tune: ${acc}%`);
     };
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       mediaRecorder.onstop = () => done(new Blob(audioChunks, { type: 'audio/webm' }));
@@ -2007,6 +2039,12 @@ function drawPitchCanvas(id) {
     }
   }
 
+  // Live voice history window (declared BEFORE guide-pill rendering to avoid TDZ crash)
+  const fullHist = state.sessionHistory && state.sessionHistory.length > 170 && state.scrubOffset !== null && state.scrubOffset !== undefined
+    ? state.sessionHistory.slice(state.scrubOffset, state.scrubOffset + 170)
+    : state.pitchHistory;
+  const hist = fullHist;
+
   // Thick, crisp, color-coded pill target bars (auto-shown during Demo/Drills)
   if (state.showGuideBlocks || (!state.fileActive && state.activeNoteIdx >= 0)) {
     const t = state.activeTarget;
@@ -2067,11 +2105,6 @@ function drawPitchCanvas(id) {
     });
   }
 
-  // Live voice history window (supports pause + full-session scrubbing)
-  const fullHist = state.sessionHistory && state.sessionHistory.length > 170 && state.scrubOffset !== null && state.scrubOffset !== undefined
-    ? state.sessionHistory.slice(state.scrubOffset, state.scrubOffset + 170)
-    : state.pitchHistory;
-  const hist = fullHist;
   const stepX = state.cursorMode === 'center' ? ((w - 64) * 0.82) / 170 : (w - 64) / 170;
   ctx.lineCap = 'round';
 
@@ -2373,7 +2406,7 @@ async function handleAudioUpload(input) {
     const audioBuf = await ctx.decodeAudioData(await f.arrayBuffer());
     const data = audioBuf.getChannelData(0), sr = audioBuf.sampleRate;
     const step = Math.floor(sr * 0.25), notes = [];
-    for (let i = 0; i + 4096 < data.length && notes.length < 16; i += step) {
+    for (let i = 0; i + 4096 < data.length; i += step) {
       const hz = detectPitchAccurate(data.subarray(i, i + 4096), sr);
       if (hz > 0) {
         const m = Math.round(freqToMidi(hz));
@@ -2382,8 +2415,9 @@ async function handleAudioUpload(input) {
     }
     if (!notes.length) { out.innerHTML = `No clear solo pitch found in <strong>${f.name}</strong>.`; return; }
     const rel = notes.map(n => n - rootMidi());
-    out.innerHTML = `<strong>${f.name}</strong> → <strong style="color:var(--accent)">${notes.map(formatNoteLabel).join(' – ')}</strong>
-      <button class="btn-primary btn-sm" style="margin-left:8px;" onclick="loadCustomExercise(${JSON.stringify(rel)}, 'Decoded Clip')">Practice It</button>`;
+    out.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${notes.length} notes decoded from full clip</div>
+      <div style="max-height:140px;overflow-y:auto;line-height:1.8;color:var(--accent);font-weight:700;margin-bottom:8px;">${notes.map(formatNoteLabel).join(' – ')}</div>
+      <button class="btn-primary btn-sm" onclick="loadCustomExercise(${JSON.stringify(rel)}, 'Decoded Clip')">Practice It</button>`;
   } catch { out.innerHTML = 'Could not decode audio. Try WAV or MP3.'; }
 }
 function extractSampleMelody() {
@@ -2419,6 +2453,12 @@ function renderRoutine() {
 function toggleRoutine(id) { state.routineDone[id] = !state.routineDone[id]; localStorage.setItem('ap_routine', JSON.stringify(state.routineDone)); renderRoutine(); }
 
 function loadCustomExercise(notes, label, autoMic = false) {
+  // Single active mode rule: reset any previous file, demo, and stale history
+  clearStageAudioFile();
+  stopSingingDemo();
+  state.pitchHistory = [];
+  state.sessionHistory = [];
+  state.scrubOffset = null;
   state.activeTarget = notes; state.activeTargetLabel = label;
   state.showGuideBlocks = true;
   const gBtn = document.getElementById('toggleGuideBtn');
@@ -2767,6 +2807,17 @@ function clearAllLocalData() {
   let rotated = false;
   let scale = 85;
 
+  // Show DEV preview automatically on localhost/127.0.0.1, or on production with ?dev=1
+  const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  if (!isLocal && !location.search.includes('dev=1')) {
+    const fab = document.getElementById('devFab');
+    if (fab) fab.style.display = 'none';
+    const dp = document.getElementById('devPanel');
+    if (dp) dp.style.display = 'none';
+    const ds = document.getElementById('devStage');
+    if (ds) ds.style.display = 'none';
+    return;
+  }
   window.toggleDevPanel = function() {
     document.getElementById('devPanel').classList.toggle('open');
   };
@@ -2808,9 +2859,15 @@ function clearAllLocalData() {
     const w = rotated ? d.h : d.w;
     const h = rotated ? d.w : d.h;
     const frame = document.getElementById('devFrame');
+    const iframe = document.getElementById('devIframe');
     frame.style.width = (w + 28) + 'px';
     frame.style.height = (h + 28) + 'px';
+    if (iframe) { iframe.style.width = w + 'px'; iframe.style.height = h + 'px'; }
     document.getElementById('devStageLabel').textContent = `${d.label} • ${w} × ${h}`;
+    const autoScale = Math.min(95, Math.max(45, Math.round(Math.min((window.innerHeight - 120) / (h + 28), (window.innerWidth - 80) / (w + 28)) * 100)));
+    scale = autoScale;
+    document.getElementById('devScaleSlider').value = autoScale;
+    updateDevScale(autoScale);
   }
 
   window.updateDevScale = function(val) {
