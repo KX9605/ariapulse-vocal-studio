@@ -68,6 +68,7 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: none; -ms-overflow-style: none; }
   *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  html, body { overflow-x: hidden; max-width: 100%; }
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text); line-height: 1.5;
@@ -1961,7 +1962,7 @@ function pitchLoop() {
     }
     if (cCueSub) cCueSub.textContent = state.fileActive
       ? ('Detected note from track • ' + absNoteName(detectedMidi))
-      : (`Live mic • ${diffCents > 0 ? '+' : ''}${diffCents}¢ vs ${targetLbl}`);
+      : (`Live mic • ${cents > 0 ? '+' : ''}${cents}¢ vs ${youLbl}`);
   } else {
     document.getElementById('readoutNote').textContent = '--';
     document.getElementById('readoutHz').textContent = '0.0 Hz';
@@ -2405,12 +2406,22 @@ async function handleAudioUpload(input) {
     const ctx = getAudioCtx();
     const audioBuf = await ctx.decodeAudioData(await f.arrayBuffer());
     const data = audioBuf.getChannelData(0), sr = audioBuf.sampleRate;
-    const step = Math.floor(sr * 0.25), notes = [];
+    const step = Math.floor(sr * 0.12), rawMidis = [];
     for (let i = 0; i + 4096 < data.length; i += step) {
       const hz = detectPitchAccurate(data.subarray(i, i + 4096), sr);
-      if (hz > 0) {
-        const m = Math.round(freqToMidi(hz));
-        if (!notes.length || notes[notes.length - 1] !== m) notes.push(m);
+      rawMidis.push(hz > 0 ? Math.round(freqToMidi(hz)) : null);
+    }
+    // 3-frame median smoothing + min 2-frame hold eliminates komal transition flicker
+    const notes = [];
+    let runMidi = null, runLen = 0;
+    for (let i = 0; i < rawMidis.length; i++) {
+      const win = [rawMidis[i - 1], rawMidis[i], rawMidis[i + 1]].filter(x => x !== null && x !== undefined).sort((a, b) => a - b);
+      const m = win.length >= 2 ? win[Math.floor(win.length / 2)] : null;
+      if (m === runMidi) {
+        runLen++;
+        if (runMidi !== null && runLen === 2 && (!notes.length || notes[notes.length - 1] !== runMidi)) notes.push(runMidi);
+      } else {
+        runMidi = m; runLen = 1;
       }
     }
     if (!notes.length) { out.innerHTML = `No clear solo pitch found in <strong>${f.name}</strong>.`; return; }
