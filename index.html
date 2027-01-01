@@ -59,7 +59,8 @@
     --shadow: 0 10px 26px rgba(15,23,42,0.07);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { width: 0; height: 0; display: none; }
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text); line-height: 1.5;
@@ -81,9 +82,10 @@
     display: flex; flex-direction: column; gap: 8px; pointer-events: none;
   }
   .toast {
-    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
     background: var(--card-2); color: var(--text); border: 1px solid var(--border-strong);
-    box-shadow: 0 14px 36px rgba(0,0,0,0.45); animation: slideUp 0.2s ease;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45); animation: slideUp 0.2s ease;
+    max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   @keyframes slideUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
 
@@ -185,6 +187,18 @@
   .muted { color: var(--muted); font-size: 13px; }
   .text-2 { color: var(--text-2); font-size: 14px; }
 
+  /* Home Daily Streak & Stats Strip */
+  .home-stats-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+  }
+  .home-stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .home-stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .home-stat-value { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 720px) { .home-stats-strip { grid-template-columns: repeat(2, 1fr); } }
+
   /* Original Live Coach Strip */
   .coach-strip {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -210,6 +224,25 @@
   .coach-pill span { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
   .coach-pill strong { font-size: 17px; font-weight: 900; line-height: 1.2; }
   .coach-divider { width: 1px; height: 26px; background: var(--border); }
+
+  /* Tap-to-Audition Reference Note Strip (original Obsidian Studio style) */
+  .audition-strip {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 10px;
+  }
+  .audition-key {
+    position: relative; overflow: hidden;
+    padding: 10px 4px 12px; border-radius: 10px; background: var(--card-2);
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 13.5px; font-weight: 800; text-align: center;
+    transition: transform 0.08s, border-color 0.12s, background 0.12s;
+  }
+  .audition-key::after {
+    content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px;
+    height: 3px; border-radius: 999px; background: var(--kcol, var(--accent)); opacity: 0.9;
+  }
+  .audition-key:hover { border-color: var(--accent); background: #222A3C; }
+  .audition-key:active, .audition-key.active { background: var(--accent); color: #090B0F; border-color: var(--accent-2); transform: scale(0.97); }
+  @media (max-width: 600px) { .audition-strip { grid-template-columns: repeat(4, 1fr); } }
 
   /* Pitch Stage */
   .stage-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
@@ -462,6 +495,26 @@
       </div>
     </div>
 
+    <!-- Compact Daily Streak & Stats Strip -->
+    <div class="home-stats-strip tabular" aria-label="Practice stats">
+      <div class="home-stat-card">
+        <span class="home-stat-label">Streak</span>
+        <span class="home-stat-value" id="homeStatStreak" style="color:var(--accent)">5 days</span>
+      </div>
+      <div class="home-stat-card">
+        <span class="home-stat-label">Practice Time</span>
+        <span class="home-stat-value" id="homeStatMins">64 min</span>
+      </div>
+      <div class="home-stat-card">
+        <span class="home-stat-label">Saved Takes</span>
+        <span class="home-stat-value" id="homeStatTakes">0</span>
+      </div>
+      <div class="home-stat-card">
+        <span class="home-stat-label">Vocal Range</span>
+        <span class="home-stat-value" id="homeStatRange">Not measured</span>
+      </div>
+    </div>
+
     <!-- Primary Live Pitch Stage -->
     <div class="card" style="padding:16px;margin-bottom:20px;">
       <div class="stage-header">
@@ -470,13 +523,11 @@
           <span class="badge mint" id="targetLabelBadge">Sa Re Ga Ma (Sargam)</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button class="btn-secondary btn-sm" id="playDemoVoiceBtn" onclick="playSingingDemo()">Demo</button>
-          <button class="btn-secondary btn-sm" id="toggleGuideBtn" onclick="toggleGuideBlocks()">Show Guide</button>
           <input type="file" id="stageAudioFileInput" accept="audio/*" style="display:none;" onchange="handleStageAudioFile(this)" />
           <button class="btn-primary btn-sm" id="trackFileBtn" onclick="document.getElementById('stageAudioFileInput').click()">Upload File</button>
-          <button class="btn-secondary btn-sm" id="fileMuteBtn" style="display:none;" onclick="toggleStageFileMute()">Audio On</button>
-          <button class="btn-danger btn-sm" id="stopStageBtn" style="display:none;" onclick="stopStageAudioFile()">Stop</button>
           <button class="btn-secondary btn-sm" id="recordTakeBtn" onclick="toggleRecordTake()">Record</button>
+          <button class="btn-secondary btn-sm" id="playDemoVoiceBtn" onclick="playSingingDemo()">Demo</button>
+          <button class="btn-secondary btn-sm" id="toggleGuideBtn" onclick="toggleGuideBlocks()">Show Guide</button>
         </div>
       </div>
 
@@ -505,8 +556,41 @@
         <button class="chip" data-preset="western" onclick="selectPreset('western')">C D E Scale</button>
       </div>
 
-      <div class="pitch-wrap">
-        <canvas id="homePitchCanvas" class="pitch-canvas" width="1100" height="290"></canvas>
+      <!-- Custom Obsidian Studio Audio Player (2-row balanced deck) -->
+      <div id="stagePlayerWrap" style="display:none;flex-direction:column;gap:7px;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);">
+        <audio id="stageAudioPlayer" style="display:none;"></audio>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span id="stagePlayerName" style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;">Track</span>
+          <span class="tabular muted" style="font-size:11px;flex-shrink:0;"><span id="cpTimeCur" style="color:var(--text-2);font-weight:600;">0:00</span> / <span id="cpTimeDur">0:00</span></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="cpPlayBtn" onclick="toggleStageFilePause()" aria-label="Play or Pause" style="width:32px;height:32px;border-radius:50%;background:var(--accent);color:#090B0F;display:grid;place-items:center;flex-shrink:0;">
+            <svg id="cpPlayIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <input id="cpSeek" type="range" min="0" max="100" value="0" step="0.1" oninput="seekCustomPlayer(this.value)" style="flex:1;min-width:100px;accent-color:var(--accent);cursor:pointer;height:4px;" />
+          <button onclick="stopStageAudioFile()" aria-label="Replay from start" title="Replay from start" style="width:30px;height:30px;border-radius:8px;background:var(--bg-2);border:1px solid var(--border);color:var(--text-2);display:grid;place-items:center;flex-shrink:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="cpMuteBtn" onclick="toggleStageFileMute()" aria-label="Mute or Unmute" style="width:30px;height:30px;border-radius:8px;background:var(--bg-2);border:1px solid var(--border);color:var(--text-2);display:grid;place-items:center;flex-shrink:0;">
+            <svg id="cpMuteIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pitch-wrap" style="position:relative;overflow:visible;border:1px solid rgba(255,255,255,0.14);border-radius:14px;">
+        <canvas id="homePitchCanvas" class="pitch-canvas" width="1100" height="290" style="touch-action:pan-y;cursor:grab;border-radius:13px 13px 0 0;" onpointerdown="startCanvasDrag(event)" onpointermove="moveCanvasDrag(event)" onpointerup="endCanvasDrag(event)" onpointercancel="endCanvasDrag(event)"></canvas>
+        <!-- Right-edge half-in / half-out vertical-only SVG seismograph stylus needle -->
+        <svg id="edgeStylus" width="28" height="18" viewBox="0 0 28 18" style="position:absolute;right:-14px;top:145px;transform:translateY(-50%);pointer-events:none;z-index:5;transition:top 0.05s linear;filter:drop-shadow(0 0 6px rgba(217,164,65,0.45));opacity:0.35;" aria-hidden="true">
+          <defs>
+            <linearGradient id="stylusGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FDE68A"/>
+              <stop offset="55%" stop-color="#D9A441"/>
+              <stop offset="100%" stop-color="#92691C"/>
+            </linearGradient>
+          </defs>
+          <path d="M1 9 L20 2 L27 2 L27 16 L20 16 Z" fill="url(#stylusGrad)" stroke="#FEF3C7" stroke-width="1"/>
+          <circle cx="2" cy="9" r="1.5" fill="#FFFFFF"/>
+        </svg>
         <div class="pitch-hud">
           <div class="readout">
             <div class="readout-note tabular" id="readoutNote">--</div>
@@ -523,6 +607,25 @@
             Accuracy<br><strong id="readoutAcc" style="color:var(--mint);font-size:18px;">0%</strong>
           </div>
         </div>
+      </div>
+
+      <!-- Session History Scrubber (separate card-strip below HUD so nothing feels crowded) -->
+      <div id="sessionScrubWrap" style="display:none;align-items:center;gap:12px;margin-top:10px;padding:8px 14px;background:var(--bg-2);border:1px solid var(--border);border-radius:12px;font-size:11px;color:var(--muted);">
+        <span style="flex-shrink:0;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">History</span>
+        <canvas id="waveformScrubCanvas" width="800" height="28" style="flex:1;min-width:0;height:28px;cursor:pointer;display:block;touch-action:none;" onpointerdown="this.setPointerCapture(event.pointerId);scrubWaveform(event,true)" onpointermove="if(event.buttons===1||event.pointerType==='touch')scrubWaveform(event,false)"></canvas>
+        <button id="sessionScrubLabel" class="btn-secondary btn-sm tabular" onclick="jumpToLive()" style="padding:3px 10px;font-size:11px;min-width:56px;flex-shrink:0;" title="Click to jump back to live tracking">Live</button>
+      </div>
+
+      <!-- Tap-to-Audition Reference Notes (color-coded to match stage lanes) -->
+      <div class="audition-strip" id="auditionStrip" aria-label="Tap a note to hear it">
+        <button class="audition-key" style="--kcol:#22C55E" onclick="auditionNote(0, this)">Sa</button>
+        <button class="audition-key" style="--kcol:#F97316" onclick="auditionNote(2, this)">Re</button>
+        <button class="audition-key" style="--kcol:#EAB308" onclick="auditionNote(4, this)">Ga</button>
+        <button class="audition-key" style="--kcol:#14B8A6" onclick="auditionNote(5, this)">Ma</button>
+        <button class="audition-key" style="--kcol:#3B82F6" onclick="auditionNote(7, this)">Pa</button>
+        <button class="audition-key" style="--kcol:#A855F7" onclick="auditionNote(9, this)">Dha</button>
+        <button class="audition-key" style="--kcol:#EC4899" onclick="auditionNote(11, this)">Ni</button>
+        <button class="audition-key" style="--kcol:#22C55E" onclick="auditionNote(12, this)">Sa'</button>
       </div>
     </div>
 
@@ -559,7 +662,7 @@
           <p class="muted" style="margin-bottom:10px;font-size:12px;">Upload a short solo vocal clip (WAV/MP3/M4A) to extract its real pitch sequence locally.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <label class="btn-secondary btn-sm" style="cursor:pointer;">
-              📁 Upload Audio
+              Upload Audio
               <input type="file" accept="audio/*" style="display:none" onchange="handleAudioUpload(this)" />
             </label>
             <button class="btn-secondary btn-sm" onclick="extractSampleMelody()">Analyze Demo Phrase</button>
@@ -599,7 +702,7 @@
         <p class="muted" id="earPrompt">Press "Play Note" to hear your root reference followed by the mystery note.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button class="btn-primary btn-sm" onclick="playEarQuestion()">🔊 Play Note</button>
+        <button class="btn-primary btn-sm" onclick="playEarQuestion()">Play Note</button>
         <button class="btn-secondary btn-sm" onclick="replayEarQuestion()">↻ Replay</button>
         <div id="earOptions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         <span class="badge mint tabular" id="earScoreBadge">Score: 0 • Streak: 0</span>
@@ -622,6 +725,27 @@
     </div>
 
     <div class="card" style="padding:12px;margin-bottom:16px;">
+      <!-- Custom Obsidian Studio Audio Player (2-row balanced deck) -->
+      <div id="stagePlayerWrap" style="display:none;flex-direction:column;gap:7px;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);">
+        <audio id="stageAudioPlayer" style="display:none;"></audio>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span id="stagePlayerName" style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;">Track</span>
+          <span class="tabular muted" style="font-size:11px;flex-shrink:0;"><span id="cpTimeCur" style="color:var(--text-2);font-weight:600;">0:00</span> / <span id="cpTimeDur">0:00</span></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="cpPlayBtn" onclick="toggleStageFilePause()" aria-label="Play or Pause" style="width:32px;height:32px;border-radius:50%;background:var(--accent);color:#090B0F;display:grid;place-items:center;flex-shrink:0;">
+            <svg id="cpPlayIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <input id="cpSeek" type="range" min="0" max="100" value="0" step="0.1" oninput="seekCustomPlayer(this.value)" style="flex:1;min-width:100px;accent-color:var(--accent);cursor:pointer;height:4px;" />
+          <button onclick="stopStageAudioFile()" aria-label="Replay from start" title="Replay from start" style="width:30px;height:30px;border-radius:8px;background:var(--bg-2);border:1px solid var(--border);color:var(--text-2);display:grid;place-items:center;flex-shrink:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="cpMuteBtn" onclick="toggleStageFileMute()" aria-label="Mute or Unmute" style="width:30px;height:30px;border-radius:8px;background:var(--bg-2);border:1px solid var(--border);color:var(--text-2);display:grid;place-items:center;flex-shrink:0;">
+            <svg id="cpMuteIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+        </div>
+      </div>
+
       <div class="pitch-wrap">
         <canvas id="jamPitchCanvas" class="pitch-canvas" style="height:175px;" width="1100" height="175"></canvas>
       </div>
@@ -807,11 +931,11 @@
 
 <!-- Phone Bottom Navigation -->
 <nav class="mobile-nav" aria-label="Mobile Navigation">
-  <button class="mobile-nav-btn active" data-page="home" onclick="switchPage('home')"><span class="m-icon">🏠</span>Home</button>
-  <button class="mobile-nav-btn" data-page="practice" onclick="switchPage('practice')"><span class="m-icon">🎵</span>Riyaaz</button>
-  <button class="mobile-nav-btn" data-page="jam" onclick="switchPage('jam')"><span class="m-icon">🎹</span>Jam</button>
-  <button class="mobile-nav-btn" data-page="progress" onclick="switchPage('progress')"><span class="m-icon">📈</span>Progress</button>
-  <button class="mobile-nav-btn" data-page="studio" onclick="switchPage('studio')"><span class="m-icon">⚙️</span>Studio</button>
+  <button class="mobile-nav-btn active" data-page="home" onclick="switchPage('home')"><span class="m-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Home</button>
+  <button class="mobile-nav-btn" data-page="practice" onclick="switchPage('practice')"><span class="m-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Riyaaz</button>
+  <button class="mobile-nav-btn" data-page="jam" onclick="switchPage('jam')"><span class="m-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span>Jam</button>
+  <button class="mobile-nav-btn" data-page="progress" onclick="switchPage('progress')"><span class="m-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>Progress</button>
+  <button class="mobile-nav-btn" data-page="studio" onclick="switchPage('studio')"><span class="m-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span>Studio</button>
 </nav>
 
 <!-- ==================== MODALS ==================== -->
@@ -942,13 +1066,7 @@ const state = {
   deferredInstallPrompt: null,
 };
 
-function toast(msg) {
-  const wrap = document.getElementById('toastWrap');
-  const el = document.createElement('div');
-  el.className = 'toast'; el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
-}
+function toast() { return; }
 
 /* PWA Service Worker & Install Prompt */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1073,45 +1191,89 @@ function detectPitchAccurate(buf, sampleRate) {
   return sampleRate / refinedLag;
 }
 
-/* Formant Vowel Synthesizer (sounds like a sung guide voice!) */
-function playSungTone(midi, duration = 0.56, vowel = 'aa', vol = 0.24) {
+/* Real CC0 Studio Instrument Sample Loader (Harmonium C3/C4 + Piano C4) */
+const sampleBuffers = {};
+let sampleLoadStarted = false;
+async function loadInstrumentSamples() {
+  if (sampleLoadStarted) return;
+  sampleLoadStarted = true;
   const ctx = getAudioCtx();
+  const files = [
+    ['harm-c3', './audio/harmonium-c3.wav'],
+    ['harm-c4', './audio/harmonium-c4.wav'],
+    ['piano-c4', './audio/piano-c4.wav']
+  ];
+  await Promise.all(files.map(async ([key, url]) => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return;
+      sampleBuffers[key] = await ctx.decodeAudioData(await res.arrayBuffer());
+    } catch {}
+  }));
+}
+
+/* Plays real pitch-shifted studio harmonium sample (falls back cleanly to warm synth while loading) */
+function playSungTone(midi, duration = 0.65, vowel = 'aa', vol = 0.24) {
+  const ctx = getAudioCtx();
+  if (!sampleLoadStarted) loadInstrumentSamples();
+  const now = ctx.currentTime;
+  const useLow = midi < 54 && sampleBuffers['harm-c3'];
+  const buf = useLow ? sampleBuffers['harm-c3'] : (sampleBuffers['harm-c4'] || sampleBuffers['piano-c4']);
+  if (buf) {
+    const baseMidi = useLow ? 48 : 60;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = Math.pow(2, (midi - baseMidi) / 12) * (state.a4 / 440);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(Math.min(0.85, vol * 2.2), now + 0.025);
+    gain.gain.setValueAtTime(Math.min(0.85, vol * 2.0), now + Math.max(0.08, duration - 0.14));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.12);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + duration + 0.16);
+    return;
+  }
+
+  // Warm fallback synth only until real WAV finishes decoding
   const freq = midiToFreq(midi);
-  const src = ctx.createOscillator();
-  src.type = 'sawtooth';
-  src.frequency.setValueAtTime(freq, ctx.currentTime);
 
-  // Gentle natural vibrato
-  const vib = ctx.createOscillator();
-  const vibGain = ctx.createGain();
-  vib.frequency.value = 5.4;
-  vibGain.gain.value = freq * 0.008;
-  vib.connect(vibGain); vibGain.connect(src.frequency);
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const osc3 = ctx.createOscillator();
+  osc1.type = 'sine';
+  osc2.type = 'triangle';
+  osc3.type = 'sine';
+  osc1.frequency.setValueAtTime(freq, now);
+  osc2.frequency.setValueAtTime(freq, now);
+  osc3.frequency.setValueAtTime(freq * 2, now);
 
-  // Vowel formant table (F1, F2, F3 Hz)
-  const formants = {
-    aa: [[730, 6], [1090, 9], [2440, 12]],
-    oh: [[500, 7], [900, 10], [2300, 12]],
-    ee: [[300, 7], [2290, 10], [3010, 12]]
-  }[vowel] || [[730, 6], [1090, 9], [2440, 12]];
+  const g1 = ctx.createGain(); g1.gain.value = 0.65;
+  const g2 = ctx.createGain(); g2.gain.value = 0.22;
+  const g3 = ctx.createGain(); g3.gain.value = 0.13;
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(Math.min(2600, freq * 5.2), now);
+  lp.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 2.1), now + duration);
 
   const master = ctx.createGain();
-  master.gain.setValueAtTime(0.0001, ctx.currentTime);
-  master.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.055);
-  master.gain.setValueAtTime(vol * 0.9, ctx.currentTime + Math.max(0.08, duration - 0.1));
-  master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+  master.gain.setValueAtTime(0.0001, now);
+  master.gain.linearRampToValueAtTime(vol, now + 0.025);
+  master.gain.exponentialRampToValueAtTime(vol * 0.45, now + Math.min(0.28, duration * 0.55));
+  master.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.08);
 
-  formants.forEach(([f, q], idx) => {
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
-    const g = ctx.createGain(); g.gain.value = idx === 0 ? 1.0 : idx === 1 ? 0.55 : 0.25;
-    src.connect(bp); bp.connect(g); g.connect(master);
-  });
-
+  osc1.connect(g1); g1.connect(lp);
+  osc2.connect(g2); g2.connect(lp);
+  osc3.connect(g3); g3.connect(lp);
+  lp.connect(master);
   master.connect(ctx.destination);
-  src.start(); vib.start();
-  src.stop(ctx.currentTime + duration + 0.04);
-  vib.stop(ctx.currentTime + duration + 0.04);
+
+  osc1.start(now); osc2.start(now); osc3.start(now);
+  osc1.stop(now + duration + 0.1);
+  osc2.stop(now + duration + 0.1);
+  osc3.stop(now + duration + 0.1);
 }
 
 let demoTimeouts = [];
@@ -1125,23 +1287,39 @@ function selectPreset(key) {
   if (p.notation) setNotation(p.notation, true);
 }
 
-function playSingingDemo() {
+function stopSingingDemo() {
   demoTimeouts.forEach(t => clearTimeout(t));
   demoTimeouts = [];
+  state.demoPlaying = false;
+  state.activeNoteIdx = -1;
+  const btn = document.getElementById('playDemoVoiceBtn');
+  if (btn) { btn.textContent = 'Demo'; btn.classList.remove('active-state'); }
+}
+
+function playSingingDemo() {
+  if (state.demoPlaying) {
+    stopSingingDemo();
+    toast('Demo stopped');
+    return;
+  }
+  stopSingingDemo();
+  state.demoPlaying = true;
+  const btn = document.getElementById('playDemoVoiceBtn');
+  if (btn) { btn.textContent = 'Stop'; btn.classList.add('active-state'); }
   const p = DEMO_PRESETS[state.activePreset] || DEMO_PRESETS.sargam;
   const seq = state.activeTarget;
   const stepMs = 540;
   seq.forEach((semi, i) => {
     const t = setTimeout(() => {
+      if (!state.demoPlaying) return;
       state.activeNoteIdx = i;
       playSungTone(rootMidi() + semi, 0.5, p.vowel || 'aa', 0.26);
-      // Feed pitch tracker so user sees the live voice line follow the sung demo
       state.currentMidi = rootMidi() + semi;
       state.currentHz = midiToFreq(state.currentMidi);
     }, i * stepMs);
     demoTimeouts.push(t);
   });
-  demoTimeouts.push(setTimeout(() => { state.activeNoteIdx = -1; }, seq.length * stepMs + 200));
+  demoTimeouts.push(setTimeout(() => { stopSingingDemo(); }, seq.length * stepMs + 200));
   toast(`Singing ${state.activeTargetLabel} in ${noteNameRoot()}`);
 }
 
@@ -1154,7 +1332,7 @@ let fileMuted = false;
 async function handleStageAudioFile(input) {
   const f = input.files && input.files[0];
   if (!f) return;
-  stopStageAudioFile();
+  clearStageAudioFile();
   if (state.micActive) {
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     state.micActive = false;
@@ -1162,38 +1340,60 @@ async function handleStageAudioFile(input) {
   try {
     const ctx = getAudioCtx();
     if (ctx.state === 'suspended') await ctx.resume();
+    const player = document.getElementById('stageAudioPlayer');
+    const wrap = document.getElementById('stagePlayerWrap');
+    const nameEl = document.getElementById('stagePlayerName');
     const url = URL.createObjectURL(f);
-    fileAudioEl = new Audio(url);
-    fileAudioEl.crossOrigin = 'anonymous';
-    fileAudioEl.playsInline = true;
-    fileSourceNode = ctx.createMediaElementSource(fileAudioEl);
-    analyser = ctx.createAnalyser();
-    analyser.fftSize = 2048;
-    analyser.smoothingTimeConstant = 0;
-    fileGainNode = ctx.createGain();
-    fileGainNode.gain.value = fileMuted ? 0 : 1;
-    fileSourceNode.connect(analyser);
-    analyser.connect(fileGainNode);
-    fileGainNode.connect(ctx.destination);
-    fileAudioEl.addEventListener('ended', () => {
-      stopStageAudioFile();
-      toast('Audio file finished');
-    });
-    await fileAudioEl.play();
+    if (player && wrap) {
+      player.src = url;
+      player.load();
+      wrap.style.display = 'flex';
+      if (nameEl) nameEl.textContent = f.name;
+      fileAudioEl = player;
+      if (!player._apBound) {
+        fileSourceNode = ctx.createMediaElementSource(player);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0;
+        fileGainNode = ctx.createGain();
+        fileGainNode.gain.value = fileMuted ? 0 : 1;
+        fileSourceNode.connect(analyser);
+        analyser.connect(fileGainNode);
+        fileGainNode.connect(ctx.destination);
+        player.addEventListener('pause', () => { state.filePaused = true; updateMicBadge(); });
+        player.addEventListener('play', () => { state.filePaused = false; state.scrubOffset = null; updateMicBadge(); });
+        player.addEventListener('ended', () => { state.filePaused = true; updateMicBadge(); });
+        player._apBound = true;
+      }
+      await player.play();
+    }
     state.fileActive = true;
+    state.filePaused = false;
     state.fileName = f.name;
     state.demoActive = false;
     state.pitchHistory = [];
+    state.sessionHistory = [];
+    state.scrubOffset = null;
     updateMicBadge();
-    toast('Tracking real pitch from ' + f.name);
+    toast('Tracking uploaded audio');
   } catch (err) {
-    stopStageAudioFile();
+    clearStageAudioFile();
     toast('Could not play/track file. Try MP3, WAV, or M4A.');
   }
   input.value = '';
 }
 
 function stopStageAudioFile() {
+  if (!fileAudioEl) return;
+  try { fileAudioEl.pause(); fileAudioEl.currentTime = 0; } catch {}
+  state.filePaused = true;
+  const pBtn = document.getElementById('filePauseBtn');
+  if (pBtn) pBtn.textContent = 'Play';
+  updateMicBadge();
+  toast('Stopped — click Play to restart');
+}
+
+function clearStageAudioFile() {
   if (fileAudioEl) {
     try { fileAudioEl.pause(); fileAudioEl.src = ''; } catch {}
     fileAudioEl = null;
@@ -1202,6 +1402,7 @@ function stopStageAudioFile() {
   if (fileGainNode) { try { fileGainNode.disconnect(); } catch {} fileGainNode = null; }
   if (state.fileActive) {
     state.fileActive = false;
+    state.filePaused = false;
     state.fileName = '';
     analyser = null;
     updateMicBadge();
@@ -1220,7 +1421,7 @@ async function handleStageAudioUrl() {
   const inp = document.getElementById('stageUrlInput');
   const url = inp ? inp.value.trim() : '';
   if (!url) { toast('Paste a direct audio URL first.'); return; }
-  stopStageAudioFile();
+  clearStageAudioFile();
   if (state.micActive) {
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     state.micActive = false;
@@ -1251,20 +1452,164 @@ async function handleStageAudioUrl() {
     updateMicBadge();
     toast('Tracking pitch from link');
   } catch (err) {
-    stopStageAudioFile();
-    toast('Blocked by CORS or invalid link. Download the MP3/WAV and use 📁 File instead.');
+    clearStageAudioFile();
+    toast('Blocked by CORS or invalid link. Download the MP3/WAV and use Upload File instead.');
   }
+}
+
+function toggleStageFilePause() {
+  if (!fileAudioEl) return;
+  const btn = document.getElementById('filePauseBtn');
+  if (fileAudioEl.ended) {
+    fileAudioEl.currentTime = 0;
+    fileAudioEl.play().catch(() => {});
+    state.filePaused = false;
+    state.scrubOffset = null;
+    if (btn) btn.textContent = 'Pause';
+    updateMicBadge();
+    return;
+  }
+  if (fileAudioEl.paused) {
+    fileAudioEl.play().catch(() => {});
+    state.filePaused = false;
+    state.scrubOffset = null;
+    if (btn) btn.textContent = 'Pause';
+  } else {
+    fileAudioEl.pause();
+    state.filePaused = true;
+    if (btn) btn.textContent = 'Resume';
+  }
+  updateMicBadge();
+}
+
+let canvasDragStartX = null, canvasDragStartOff = 0;
+function startCanvasDrag(e) {
+  const total = (state.sessionHistory || []).length;
+  if (total <= 170) return;
+  canvasDragStartX = e.clientX;
+  canvasDragStartOff = (state.scrubOffset === null || state.scrubOffset === undefined) ? total - 170 : state.scrubOffset;
+  e.currentTarget.style.cursor = 'grabbing';
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+}
+function moveCanvasDrag(e) {
+  if (canvasDragStartX === null) return;
+  const total = (state.sessionHistory || []).length;
+  if (total <= 170) return;
+  const dx = e.clientX - canvasDragStartX;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const deltaFrames = Math.round((dx / Math.max(1, rect.width)) * 170);
+  const nextOff = Math.max(0, Math.min(total - 170, canvasDragStartOff - deltaFrames));
+  onSessionScrub(nextOff);
+}
+function endCanvasDrag(e) {
+  canvasDragStartX = null;
+  if (e && e.currentTarget) e.currentTarget.style.cursor = 'grab';
+}
+
+function scrubWaveform(e, focus) {
+  const c = e.currentTarget;
+  const rect = c.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+  const total = (state.sessionHistory || []).length;
+  if (total <= 170) return;
+  const maxOff = total - 170;
+  onSessionScrub(Math.round(ratio * maxOff));
+}
+
+function drawWaveformScrub() {
+  const c = document.getElementById('waveformScrubCanvas');
+  if (!c || c.offsetParent === null) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  const hist = state.sessionHistory || [];
+  if (hist.length < 2) return;
+  const bars = 96;
+  const gap = w / bars;
+  const activeRatio = (state.scrubOffset === null || state.scrubOffset === undefined)
+    ? 1
+    : Math.max(0, Math.min(1, (state.scrubOffset + 170) / Math.max(1, hist.length)));
+  for (let i = 0; i < bars; i++) {
+    const start = Math.floor((i / bars) * hist.length);
+    const end = Math.max(start + 1, Math.floor(((i + 1) / bars) * hist.length));
+    let voiced = 0, peak = 0;
+    for (let j = start; j < end && j < hist.length; j++) {
+      if (hist[j]) { voiced++; peak = Math.max(peak, (hist[j] - 45) / 35); }
+    }
+    const frac = voiced / (end - start);
+    const bh = Math.max(4, Math.min(h - 4, (0.2 + 0.8 * Math.max(frac, Math.min(1, peak) * frac)) * (h - 4)));
+    const x = i * gap + gap * 0.2;
+    const bw = Math.max(2, gap * 0.56);
+    const y = (h - bh) / 2;
+    ctx.fillStyle = (i / bars) <= activeRatio ? '#D9A441' : '#2E374C';
+    ctx.beginPath();
+    ctx.roundRect(x, y, bw, bh, 2);
+    ctx.fill();
+  }
+}
+
+function jumpToLive() {
+  state.scrubOffset = null;
+  const lbl = document.getElementById('sessionScrubLabel');
+  if (lbl) { lbl.textContent = 'Live'; lbl.classList.remove('active-state'); }
+}
+
+function onSessionScrub(val) {
+  const total = (state.sessionHistory || []).length;
+  const idx = parseInt(val, 10);
+  const lbl = document.getElementById('sessionScrubLabel');
+  if (idx >= total - 170) {
+    state.scrubOffset = null;
+    if (lbl) { lbl.textContent = 'Live'; lbl.classList.remove('active-state'); }
+  } else {
+    state.scrubOffset = Math.max(0, idx);
+    if (lbl) { lbl.textContent = 'Go Live'; lbl.classList.add('active-state'); }
+  }
+  if (fileAudioEl && fileAudioEl.duration && total > 0) {
+    const ratio = Math.max(0, Math.min(1, idx / Math.max(1, total)));
+    try { fileAudioEl.currentTime = ratio * fileAudioEl.duration; } catch {}
+  }
+}
+
+function fmtPlayerTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+function seekCustomPlayer(pct) {
+  const p = document.getElementById('stageAudioPlayer');
+  if (p && p.duration) p.currentTime = (parseFloat(pct) / 100) * p.duration;
+}
+function syncCustomPlayerUI() {
+  const p = document.getElementById('stageAudioPlayer');
+  if (!p) return;
+  const playIcon = document.getElementById('cpPlayIcon');
+  const curEl = document.getElementById('cpTimeCur');
+  const durEl = document.getElementById('cpTimeDur');
+  const seekEl = document.getElementById('cpSeek');
+  if (playIcon) {
+    playIcon.innerHTML = p.paused
+      ? '<polygon points="6 4 20 12 6 20 6 4"/>'
+      : '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+  }
+  if (curEl) curEl.textContent = fmtPlayerTime(p.currentTime);
+  if (durEl) durEl.textContent = fmtPlayerTime(p.duration);
+  if (seekEl && p.duration) seekEl.value = String((p.currentTime / p.duration) * 100);
 }
 
 function toggleStageFileMute() {
   fileMuted = !fileMuted;
   if (fileGainNode && audioCtx) fileGainNode.gain.setTargetAtTime(fileMuted ? 0 : 1, audioCtx.currentTime, 0.02);
-  const btn = document.getElementById('fileMuteBtn');
-  if (btn) btn.textContent = fileMuted ? '🔇 Muted' : '🔊 On';
+  const icon = document.getElementById('cpMuteIcon');
+  if (icon) {
+    icon.innerHTML = fileMuted
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+  }
 }
 
 function toggleDemoFollow() {
-  stopStageAudioFile();
+  clearStageAudioFile();
   toast('Auto-Sing fake line removed. Use Live Mic or Track Audio File for real tracking.');
 }
 
@@ -1353,7 +1698,7 @@ async function toggleMic() {
     state.micActive = true; state.demoActive = false;
     updateMicBadge();
     refreshAudioDevices();
-    toast('🎤 Live mic connected (raw pitch mode)');
+    toast('Live mic connected (raw pitch mode)');
   } catch (err) {
     state.micActive = false;
     updateMicBadge();
@@ -1365,13 +1710,15 @@ function updateMicBadge() {
   const btn = document.getElementById('micStatusBtn');
   const lbl = document.getElementById('micStatusLabel');
   const muteBtn = document.getElementById('fileMuteBtn');
+  const pauseBtn = document.getElementById('filePauseBtn');
   const stopBtn = document.getElementById('stopStageBtn');
   const trackBtn = document.getElementById('trackFileBtn');
   btn.classList.remove('live', 'demo');
   if (state.micActive) { btn.classList.add('live'); lbl.textContent = 'Mic Live'; }
-  else if (state.fileActive) { btn.classList.add('live'); lbl.textContent = 'File Live'; }
+  else if (state.fileActive) { btn.classList.add('live'); lbl.textContent = state.filePaused ? 'Paused' : 'File Live'; }
   else { lbl.textContent = 'Mic Off'; }
   if (muteBtn) muteBtn.style.display = state.fileActive ? 'inline-flex' : 'none';
+  if (pauseBtn) pauseBtn.style.display = state.fileActive ? 'inline-flex' : 'none';
   if (stopBtn) stopBtn.style.display = state.fileActive ? 'inline-flex' : 'none';
   if (trackBtn) trackBtn.textContent = state.fileActive ? 'Change File' : 'Upload File';
 }
@@ -1520,8 +1867,18 @@ function pitchLoop() {
   // Capture samples if wizard measurement is running
   if (state.wizardTimer && detectedMidi) state.wizardSamples.push(detectedMidi);
 
-  state.pitchHistory.push(detectedMidi);
-  if (state.pitchHistory.length > 170) state.pitchHistory.shift();
+  if (!state.filePaused) {
+    state.pitchHistory.push(detectedMidi);
+    if (state.pitchHistory.length > 170) state.pitchHistory.shift();
+    if (state.micActive || state.fileActive) {
+      if (!state.sessionHistory) state.sessionHistory = [];
+      state.sessionHistory.push(detectedMidi);
+      const wrap = document.getElementById('sessionScrubWrap');
+      if (wrap && state.sessionHistory.length > 170) wrap.style.display = 'flex';
+    }
+  }
+  drawWaveformScrub();
+  if (state.fileActive) syncCustomPlayerUI();
 
   const valid = state.pitchHistory.filter(Boolean);
   const inTuneCount = valid.filter(m => Math.abs((m - Math.round(m)) * 100) <= state.tolerance).length;
@@ -1556,7 +1913,10 @@ function pitchLoop() {
     const diffCents = Math.round((detectedMidi - targetMidiVal) * 100);
     if (cCueText) {
       cCueText.classList.remove('high', 'low', 'ok');
-      if (Math.abs(diffCents) <= state.tolerance) {
+      if (state.fileActive) {
+        cCueText.textContent = youLbl + ' • ' + hz.toFixed(1) + ' Hz';
+        cCueText.classList.add('ok');
+      } else if (Math.abs(diffCents) <= state.tolerance) {
         cCueText.textContent = '● On Pitch';
         cCueText.classList.add('ok');
       } else if (diffCents < 0) {
@@ -1567,7 +1927,9 @@ function pitchLoop() {
         cCueText.classList.add('low');
       }
     }
-    if (cCueSub) cCueSub.textContent = `${state.fileActive ? 'Tracking ' + (state.fileName || 'file') : 'Live mic'} • ${diffCents > 0 ? '+' : ''}${diffCents}¢ vs ${targetLbl}`;
+    if (cCueSub) cCueSub.textContent = state.fileActive
+      ? ('Detected note from track • ' + absNoteName(detectedMidi))
+      : (`Live mic • ${diffCents > 0 ? '+' : ''}${diffCents}¢ vs ${targetLbl}`);
   } else {
     document.getElementById('readoutNote').textContent = '--';
     document.getElementById('readoutHz').textContent = '0.0 Hz';
@@ -1582,6 +1944,26 @@ function pitchLoop() {
   drawPitchCanvas('jamPitchCanvas');
   requestAnimationFrame(pitchLoop);
 }
+
+function auditionNote(semi, btn) {
+  playSungTone(rootMidi() + semi, 0.75, 'aa', 0.28);
+  if (btn) {
+    btn.classList.add('active');
+    setTimeout(() => btn.classList.remove('active'), 320);
+  }
+}
+
+window.setCursorMode = function(mode) {
+  state.cursorMode = mode;
+  localStorage.setItem('ap_cursorMode', mode);
+  const eb = document.getElementById('cursorEdgeBtn');
+  const cb = document.getElementById('cursorCenterBtn');
+  const st = document.getElementById('edgeStylus');
+  if (eb) eb.classList.toggle('active', mode === 'edge');
+  if (cb) cb.classList.toggle('active', mode === 'center');
+  if (st) st.style.display = mode === 'center' ? 'none' : '';
+};
+if (localStorage.getItem('ap_cursorMode') === 'center') setCursorMode('center');
 
 function toggleGuideBlocks() {
   state.showGuideBlocks = !state.showGuideBlocks;
@@ -1604,65 +1986,127 @@ function drawPitchCanvas(id) {
   const maxM = Math.max(rootMidi() + 14, state.rangeHighMidi ? state.rangeHighMidi + 1 : rootMidi() + 14);
   const mapY = (m) => h - ((m - minM) / (maxM - minM)) * (h - 28) - 14;
 
-  // Crisp gridlines
-  ctx.font = '700 11px Inter, sans-serif';
+  const SWARA_COLORS = {
+    0: '#22C55E', 1: '#FB923C', 2: '#F97316', 3: '#FACC15',
+    4: '#EAB308', 5: '#14B8A6', 6: '#2DD4BF', 7: '#3B82F6',
+    8: '#C084FC', 9: '#A855F7', 10: '#F472B6', 11: '#EC4899'
+  };
+
+  // Crisp gridlines with subtle per-swara axis tint
+  ctx.font = '800 11.5px Inter, sans-serif';
   for (let m = minM; m <= maxM; m++) {
     const y = mapY(m);
     const semi = ((m - rootMidi()) % 12 + 12) % 12;
     const isRoot = semi === 0;
-    ctx.strokeStyle = isRoot ? 'rgba(217,164,65,0.42)' : 'rgba(255,255,255,0.05)';
+    ctx.strokeStyle = isRoot ? 'rgba(34,197,94,0.35)' : 'rgba(255,255,255,0.05)';
     ctx.lineWidth = isRoot ? 1.5 : 1;
     ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(w, y); ctx.stroke();
     if (isRoot || [2,4,5,7,9,11].includes(semi)) {
-      ctx.fillStyle = isRoot ? '#D9A441' : '#6C768B';
+      ctx.fillStyle = SWARA_COLORS[semi] || '#6C768B';
       ctx.fillText(formatNoteLabel(m), 12, y + 4);
     }
   }
 
-  // Optional solid target note blocks (auto-shown during Demo/Drills, clean grid for uploaded audio files)
+  // Thick, crisp, color-coded pill target bars (auto-shown during Demo/Drills)
   if (state.showGuideBlocks || (!state.fileActive && state.activeNoteIdx >= 0)) {
     const t = state.activeTarget;
     const segW = (w - 68) / t.length;
     t.forEach((semi, i) => {
+      const sNorm = ((semi % 12) + 12) % 12;
+      const col = SWARA_COLORS[sNorm] || '#D9A441';
       const y = mapY(rootMidi() + semi);
-      const x = 60 + i * segW + 2;
+      const x = 60 + i * segW + 3;
+      const bw = Math.max(18, segW - 6);
       const active = i === state.activeNoteIdx;
-      ctx.fillStyle = active ? '#D9A441' : '#1C2230';
-      ctx.strokeStyle = active ? '#F0C975' : '#2E374C';
-      ctx.lineWidth = active ? 1.5 : 1;
+      ctx.save();
+      if (active) { ctx.shadowColor = col; ctx.shadowBlur = 14; }
+      ctx.fillStyle = active ? col : '#181F2C';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = active ? 2 : 1.5;
       ctx.beginPath();
-      ctx.roundRect(x, y - 10, Math.max(12, segW - 4), 20, 6);
+      ctx.roundRect(x, y - 11, bw, 22, 11);
       ctx.fill(); ctx.stroke();
+      // Update cursor mode: right-edge SVG stylus vs center solid white dot (no vertical line, keeps full horizontal gridlines!)
+  const stylus = document.getElementById('edgeStylus');
+  if (state.cursorMode === 'center') {
+    if (stylus) stylus.style.display = 'none';
+    const cx = 60 + (w - 64) * 0.82;
+    let lastM = null;
+    for (let i = hist.length - 1; i >= 0; i--) { if (hist[i]) { lastM = hist[i]; break; } }
+    if (lastM !== null) {
+      const cy = Math.max(12, Math.min(h - 12, mapY(lastM)));
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.20)';
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  } else if (stylus) {
+    stylus.style.display = '';
+    if (hist.length > 0) {
+      let lastM = null;
+      for (let i = hist.length - 1; i >= 0; i--) { if (hist[i]) { lastM = hist[i]; break; } }
+      if (lastM !== null) {
+        const sy = Math.max(12, Math.min(h - 12, mapY(lastM)));
+        stylus.style.top = (sy / h) * (c.clientHeight || h) + 'px';
+        stylus.style.opacity = '1';
+      } else {
+        stylus.style.opacity = '0.35';
+      }
+    }
+  }
+  ctx.restore();
       if (segW > 26) {
-        ctx.fillStyle = active ? '#090B0F' : '#CBD5E1';
-        ctx.font = '700 10.5px Inter, sans-serif';
-        ctx.fillText(formatNoteLabel(rootMidi() + semi), x + 7, y + 3.5);
+        ctx.fillStyle = active ? '#090B0F' : col;
+        ctx.font = '800 11px Inter, sans-serif';
+        const lbl = formatNoteLabel(rootMidi() + semi);
+        ctx.fillText(lbl, x + bw / 2 - ctx.measureText(lbl).width / 2, y + 4);
       }
     });
   }
 
-  // Live voice tracking line with glow + crisp floating note badge right above the trace
-  const hist = state.pitchHistory;
-  const stepX = (w - 64) / 170;
+  // Live voice history window (supports pause + full-session scrubbing)
+  const fullHist = state.sessionHistory && state.sessionHistory.length > 170 && state.scrubOffset !== null && state.scrubOffset !== undefined
+    ? state.sessionHistory.slice(state.scrubOffset, state.scrubOffset + 170)
+    : state.pitchHistory;
+  const hist = fullHist;
+  const stepX = state.cursorMode === 'center' ? ((w - 64) * 0.82) / 170 : (w - 64) / 170;
   ctx.lineCap = 'round';
-  if (hist.length > 0 && hist[hist.length - 1]) {
-    const lastM = hist[hist.length - 1];
-    const lx = 60 + (hist.length - 1) * stepX;
-    const ly = mapY(lastM);
-    const lbl = formatNoteLabel(lastM);
-    ctx.font = '800 11px Inter, sans-serif';
-    const tw = ctx.measureText(lbl).width + 12;
-    const bx = Math.min(w - tw - 6, Math.max(60, lx - tw / 2));
-    const by = Math.max(4, ly - 26);
-    ctx.fillStyle = '#090B0F';
-    ctx.strokeStyle = '#22C55E';
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, tw, 18, 9);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#F3F4F6';
-    ctx.fillText(lbl, bx + 6, by + 12.5);
+
+  // Auto-grouped duration-proportional sung note pill blocks (easy to read, width = note length)
+  let runMidi = null, runStart = 0;
+  const drawRun = (endIdx) => {
+    const len = endIdx - runStart;
+    if (runMidi === null || len < 5) return;
+    const sNorm = ((runMidi - rootMidi()) % 12 + 12) % 12;
+    const col = SWARA_COLORS[sNorm] || '#D9A441';
+    const rx = 60 + runStart * stepX;
+    const rw = Math.max(18, len * stepX - 2);
+    const ry = mapY(runMidi);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath(); ctx.roundRect(rx, ry - 11, rw, 22, 8); ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = col; ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.roundRect(rx, ry - 11, rw, 22, 8); ctx.stroke();
+    if (rw >= 22) {
+      ctx.globalAlpha = 1;
+      ctx.font = '800 10.5px Inter, sans-serif';
+      const lbl = formatNoteLabel(runMidi);
+      const tx = rx + rw / 2 - ctx.measureText(lbl).width / 2;
+      const ty = Math.max(12, ry - 15);
+      ctx.fillStyle = col;
+      ctx.fillText(lbl, tx, ty);
+    }
+    ctx.globalAlpha = 1;
+  };
+  for (let i = 0; i < hist.length; i++) {
+    const m = hist[i] ? Math.round(hist[i]) : null;
+    if (m !== runMidi) { drawRun(i); runMidi = m; runStart = i; }
   }
+  drawRun(hist.length);
   for (let i = 1; i < hist.length; i++) {
     const prev = hist[i - 1], curr = hist[i];
     if (prev == null || curr == null) continue;
@@ -1675,7 +2119,38 @@ function drawPitchCanvas(id) {
     ctx.moveTo(58 + (i - 1) * stepX, mapY(prev));
     ctx.lineTo(58 + i * stepX, mapY(curr));
     ctx.stroke();
-    ctx.restore();
+    // Update cursor mode: right-edge SVG stylus vs center solid white dot (no vertical line, keeps full horizontal gridlines!)
+  const stylus = document.getElementById('edgeStylus');
+  if (state.cursorMode === 'center') {
+    if (stylus) stylus.style.display = 'none';
+    const cx = 60 + (w - 64) * 0.82;
+    let lastM = null;
+    for (let i = hist.length - 1; i >= 0; i--) { if (hist[i]) { lastM = hist[i]; break; } }
+    if (lastM !== null) {
+      const cy = Math.max(12, Math.min(h - 12, mapY(lastM)));
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.20)';
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  } else if (stylus) {
+    stylus.style.display = '';
+    if (hist.length > 0) {
+      let lastM = null;
+      for (let i = hist.length - 1; i >= 0; i--) { if (hist[i]) { lastM = hist[i]; break; } }
+      if (lastM !== null) {
+        const sy = Math.max(12, Math.min(h - 12, mapY(lastM)));
+        stylus.style.top = (sy / h) * (c.clientHeight || h) + 'px';
+        stylus.style.opacity = '1';
+      } else {
+        stylus.style.opacity = '0.35';
+      }
+    }
+  }
+  ctx.restore();
   }
 }
 
@@ -1802,8 +2277,26 @@ async function estimateRangeFromAudio(file, url) {
     state.wizardMeasuredLow = low;
     state.wizardMeasuredRoot = med;
     state.wizardMeasuredHigh = high;
-    if (out) out.innerHTML = `Detected (${midis.length} frames): <strong>${absNoteName(low)} – ${absNoteName(high)}</strong> • Root <strong>${absNoteName(med)}</strong>
-      <button class="btn-primary btn-sm" style="margin-left:8px;" onclick="applyMeasuredProfile()">Save Range</button>`;
+    if (out) {
+      const minM = 36, maxM = 84; // C2 to C6
+      const lowPct = Math.max(0, Math.min(100, ((low - minM) / (maxM - minM)) * 100));
+      const highPct = Math.max(lowPct + 3, Math.min(100, ((high - minM) / (maxM - minM)) * 100));
+      const medPct = Math.max(0, Math.min(100, ((med - minM) / (maxM - minM)) * 100));
+      out.innerHTML = `<div style="display:flex;align-items:center;gap:14px;margin-top:8px;padding:12px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);">
+        <div style="display:flex;flex-direction:column;justify-content:space-between;height:110px;font-size:10px;color:var(--muted);font-weight:700;" class="tabular">
+          <span>C6</span><span>C5</span><span>C4</span><span>C3</span><span>C2</span>
+        </div>
+        <div style="position:relative;width:14px;height:110px;border-radius:999px;background:#0B0D12;border:1px solid var(--border);flex-shrink:0;">
+          <div style="position:absolute;left:2px;right:2px;bottom:${lowPct}%;height:${highPct - lowPct}%;border-radius:999px;background:var(--accent);box-shadow:0 0 10px rgba(217,164,65,0.5);"></div>
+          <div style="position:absolute;left:-3px;right:-3px;bottom:${medPct}%;height:3px;border-radius:2px;background:#22C55E;box-shadow:0 0 8px #22C55E;"></div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:800;color:var(--text);" class="tabular">${absNoteName(low)} – ${absNoteName(high)}</div>
+          <div class="muted tabular" style="font-size:12px;margin:2px 0 8px;">Root (Sa): <strong style="color:var(--mint)">${absNoteName(med)}</strong> • ${midis.length} frames</div>
+          <button class="btn-primary btn-sm" onclick="applyMeasuredProfile()">Save Range</button>
+        </div>
+      </div>`;
+    }
   } catch (err) {
     if (out) out.innerHTML = 'Could not decode audio (links blocked by CORS must be downloaded as MP3/WAV and uploaded).';
   }
@@ -1822,14 +2315,14 @@ function renderWizard() {
       <div class="meter-bar"><div class="meter-fill" id="wizardMeterFill"></div></div>
       <div id="wStatus" class="muted" style="margin-bottom:12px;">Ready to measure ambient noise.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-        <button class="btn-secondary" onclick="toggleMic()">🎤 Live Mic</button>
+        <button class="btn-secondary" onclick="toggleMic()">Live Mic</button>
         <button class="btn-primary" id="wMeasureBtn" onclick="startWizardMeasure('noise')">Start 2s Room Check</button>
       </div>
       <div style="border-top:1px solid var(--border);padding-top:12px;">
         <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Or estimate range from a solo vocal file / link</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <input type="file" id="wizardAudioFileInput" accept="audio/*" style="display:none;" onchange="estimateRangeFromAudio(this.files && this.files[0], null)" />
-          <button class="btn-secondary btn-sm" onclick="document.getElementById('wizardAudioFileInput').click()">📁 Upload Sample</button>
+          <button class="btn-secondary btn-sm" onclick="document.getElementById('wizardAudioFileInput').click()">Upload Sample</button>
           <input id="wizardUrlInput" type="url" placeholder="Direct audio URL (.mp3/.wav)" style="flex:1;min-width:160px;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-2);font-size:12px;" />
           <button class="btn-secondary btn-sm" onclick="estimateRangeFromAudio(null, document.getElementById('wizardUrlInput').value.trim())">Analyze Link</button>
         </div>
@@ -1925,11 +2418,15 @@ function renderRoutine() {
 }
 function toggleRoutine(id) { state.routineDone[id] = !state.routineDone[id]; localStorage.setItem('ap_routine', JSON.stringify(state.routineDone)); renderRoutine(); }
 
-function loadCustomExercise(notes, label) {
+function loadCustomExercise(notes, label, autoMic = false) {
   state.activeTarget = notes; state.activeTargetLabel = label;
+  state.showGuideBlocks = true;
+  const gBtn = document.getElementById('toggleGuideBtn');
+  if (gBtn) { gBtn.textContent = 'Hide Guide'; gBtn.classList.add('active-state'); }
   document.getElementById('targetLabelBadge').textContent = label;
   switchPage('home');
   playSingingDemo();
+  if (autoMic && !state.micActive) toggleMic();
 }
 
 function renderLibrary() {
@@ -1952,8 +2449,8 @@ function renderLibrary() {
         <p class="muted" style="margin-top:4px;font-size:12px;">${it.desc}</p>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn-secondary btn-sm" style="flex:1;" onclick="loadCustomExercise(${JSON.stringify(it.notes)}, '${it.title}')">🔊 Demo Voice</button>
-        <button class="btn-primary btn-sm" style="flex:1;" onclick="loadCustomExercise(${JSON.stringify(it.notes)}, '${it.title}'); if(!state.micActive&&!state.demoActive) toggleDemoFollow();">🎤 Sing It</button>
+        <button class="btn-secondary btn-sm" style="flex:1;" onclick="loadCustomExercise(${JSON.stringify(it.notes)}, '${it.title}', false)">Hear It</button>
+        <button class="btn-primary btn-sm" style="flex:1;" onclick="loadCustomExercise(${JSON.stringify(it.notes)}, '${it.title}', true)">Practice</button>
       </div>
     </div>`).join('') || '<p class="muted">No matches.</p>';
 }
@@ -2006,7 +2503,7 @@ function guessEar(s) {
   if (state.earAnswer === null) return;
   if (s === state.earAnswer) {
     state.earScore += 10; state.earStreak += 1;
-    document.getElementById('earPrompt').textContent = '✅ Correct! Press "Play Note" for the next one.';
+    document.getElementById('earPrompt').textContent = 'Correct! Press "Play Note" for the next one.';
   } else {
     state.earStreak = 0;
     document.getElementById('earPrompt').textContent = `That was ${formatNoteLabel(rootMidi()+state.earAnswer)}. Try again!`;
@@ -2062,6 +2559,8 @@ function updateKPIs() {
     ? `${absNoteName(state.rangeLowMidi)} – ${absNoteName(state.rangeHighMidi)}`
     : 'Not measured yet';
   document.getElementById('heroRangeText').textContent = rText;
+  const hsr = document.getElementById('homeStatRange');
+  if (hsr) hsr.textContent = rText === 'Not measured yet' ? 'Not measured' : rText;
   document.getElementById('profRange').textContent = rText;
   document.getElementById('kpiRange').textContent = (state.rangeLowMidi !== null && state.rangeHighMidi !== null) ? rText : 'Not measured';
 }
@@ -2225,6 +2724,13 @@ function clearAllLocalData() {
       <span>Frame Zoom</span><span id="devScaleVal" class="tabular">85%</span>
     </div>
     <input type="range" id="devScaleSlider" min="50" max="100" value="85" oninput="updateDevScale(this.value)" />
+  </div>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="font-size:11px;color:#94A3B8;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Pitch Cursor Mode</div>
+    <div style="display:flex;gap:6px;">
+      <button class="dev-btn active" id="cursorEdgeBtn" style="flex:1;text-align:center;" onclick="setCursorMode('edge')">Edge Stylus</button>
+      <button class="dev-btn" id="cursorCenterBtn" style="flex:1;text-align:center;" onclick="setCursorMode('center')">Center Dot</button>
+    </div>
   </div>
 </div>
 
