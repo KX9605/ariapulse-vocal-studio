@@ -18,28 +18,31 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
 <style>
-  :root, [data-theme="midnight"] {
-    --bg: #090B0F;
-    --bg-2: #0F131B;
-    --card: #131822;
-    --card-2: #1A202E;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(217, 164, 65, 0.48);
+  :root, [data-theme="midnight"], [data-theme="dark"] {
+    --bg: #0A0A0B;
+    --bg-2: #0F0F11;
+    --card: #131315;
+    --card-2: #1A1A1D;
+    --border: #26262A;
+    --border-strong: rgba(217, 164, 65, 0.45);
     --accent: #D9A441;
     --accent-2: #E6BA60;
-    --accent-soft: rgba(217, 164, 65, 0.14);
+    --accent-soft: rgba(217, 164, 65, 0.12);
     --blue: #60A5FA;
-    --mint: #22C55E;
-    --mint-soft: rgba(34, 197, 94, 0.14);
+    --mint: #2FD67B;
+    --mint-soft: rgba(47, 214, 123, 0.12);
     --warn: #F59E0B;
-    --danger: #EF4444;
-    --text: #F3F4F6;
-    --text-2: #A6B0C3;
-    --muted: #6C768B;
-    --nav-bg: rgba(9, 11, 15, 0.90);
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-    --canvas-bg: #0B0D12;
-    --radius: 14px;
+    --danger: #E5534B;
+    --text: #F2F2F0;
+    --text-2: #9A9AA3;
+    --muted: #62626B;
+    --nav-bg: rgba(10, 10, 11, 0.90);
+    --shadow: none;
+    --canvas-bg: #0A0A0B;
+    --radius: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   }
   [data-theme="dark"] {
     --bg: #070709; --bg-2: #101014; --card: #151519; --card-2: #1D1D22;
@@ -81,9 +84,9 @@
       radial-gradient(ellipse 50% 35% at 85% 5%, rgba(232, 184, 78, 0.09), transparent 60%);
   }
   [data-theme="light"] body::before { opacity: 0.35; }
-  .tabular { font-variant-numeric: tabular-nums; }
+  .tabular { font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
   button, input, select { font-family: inherit; color: inherit; }
-  button { cursor: pointer; border: none; background: none; }
+  button { cursor: pointer; border: none; background: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
   .toast-wrap {
     position: fixed; bottom: 20px; right: 20px; z-index: 200;
@@ -123,10 +126,11 @@
     outline: 2px solid var(--accent); outline-offset: 2px;
   }
   .nav-tab.active {
-    background: linear-gradient(135deg, var(--accent-2), var(--accent));
-    color: #0B1020; box-shadow: 0 4px 12px rgba(232,184,78,0.28);
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
   }
-  [data-theme="light"] .nav-tab.active { color: #FFFFFF; }
+  [data-theme="light"] .nav-tab.active { background: #FFFFFF; color: #0A0A0B; border-color: #DCE3F0; }
 
   .utilities { display: flex; align-items: center; gap: 8px; }
   .pill-btn {
@@ -211,7 +215,7 @@
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     padding: 11px 14px; display: flex; flex-direction: column; gap: 2px;
   }
-  .home-stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .home-stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
   .home-stat-value { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 720px) { .home-stats-strip { grid-template-columns: repeat(2, 1fr); } }
 
@@ -524,6 +528,15 @@
       <div class="home-stat-card">
         <span class="home-stat-label">Streak</span>
         <span class="home-stat-value" id="homeStatStreak" style="color:var(--accent)">0 days</span>
+        <div id="weekDots" style="display:flex;gap:4px;margin-top:4px;" aria-label="Weekly practice dots">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--border);"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--border);"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--border);"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--border);"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--border);"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--border);"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--border);"></span>
+        </div>
       </div>
       <div class="home-stat-card">
         <span class="home-stat-label">Practice Time</span>
@@ -650,6 +663,11 @@
         <button class="audition-key" style="--kcol:#A855F7" onclick="auditionNote(9, this)">Dha</button>
         <button class="audition-key" style="--kcol:#EC4899" onclick="auditionNote(11, this)">Ni</button>
         <button class="audition-key" style="--kcol:#22C55E" onclick="auditionNote(12, this)">Sa'</button>
+      </div>
+
+      <!-- Single primary stage CTA -->
+      <div style="margin-top:12px;">
+        <button class="btn-primary" id="stageSingBtn" onclick="toggleMic()" style="width:100%;padding:12px 18px;font-size:14px;border-radius:10px;">Start singing</button>
       </div>
     </div>
 
@@ -779,7 +797,7 @@
           </div>
           <div>
             <label class="muted">Volume: <span id="droneVolLabel" class="tabular">60%</span></label>
-            <input id="droneVol" type="range" min="0" max="100" value="60" oninput="updateDroneVolume()" />
+            <input id="droneVol" type="range" min="0" max="100" value="60" aria-label="Tanpura drone volume" oninput="updateDroneVolume()" />
           </div>
         </div>
         <button id="droneToggleBtn" class="btn-primary" style="width:100%;" onclick="toggleDrone()">▶ Start Tanpura Drone</button>
@@ -802,7 +820,7 @@
           </div>
           <div>
             <label class="muted">Tempo (BPM)</label>
-            <input id="bpmSlider" type="range" min="48" max="160" value="88" oninput="updateBpm()" />
+            <input id="bpmSlider" type="range" min="48" max="160" value="88" aria-label="Rhythm tempo BPM" oninput="updateBpm()" />
           </div>
         </div>
         <div class="beat-leds" id="beatLeds"></div>
@@ -857,19 +875,10 @@
       <div class="section-title"><span>Studio Theme</span></div>
       <div class="theme-swatches">
         <button class="theme-swatch active" data-t="midnight" onclick="setTheme('midnight')">
-          <div class="swatch-dot" style="background:linear-gradient(135deg,#080D1A,#E8B84E)"></div>Midnight
-        </button>
-        <button class="theme-swatch" data-t="dark" onclick="setTheme('dark')">
-          <div class="swatch-dot" style="background:linear-gradient(135deg,#070709,#E8B84E)"></div>Pure Dark
-        </button>
-        <button class="theme-swatch" data-t="glass" onclick="setTheme('glass')">
-          <div class="swatch-dot" style="background:linear-gradient(135deg,#1d2e5c,#34D399)"></div>Glassmorphic
-        </button>
-        <button class="theme-swatch" data-t="calm" onclick="setTheme('calm')">
-          <div class="swatch-dot" style="background:linear-gradient(135deg,#141920,#8AB4F8)"></div>Calm Muted
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#0A0A0B,#D9A441)"></div>Dark
         </button>
         <button class="theme-swatch" data-t="light" onclick="setTheme('light')">
-          <div class="swatch-dot" style="background:linear-gradient(135deg,#F3F6FC,#C58B1B)"></div>Minimal Light
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#F3F6FC,#D9A441)"></div>Light
         </button>
       </div>
     </div>
@@ -919,11 +928,11 @@
         </div>
         <div style="margin-bottom:12px;">
           <label class="muted">A4 Reference Pitch: <strong id="a4Val" class="tabular">440 Hz</strong></label>
-          <input id="a4Slider" type="range" min="415" max="466" value="440" oninput="saveSettings()" />
+          <input id="a4Slider" type="range" min="415" max="466" value="440" aria-label="A4 reference tuning Hz" oninput="saveSettings()" />
         </div>
         <div>
           <label class="muted">Mic Noise Gate: <strong id="gateVal" class="tabular">0.015 RMS</strong></label>
-          <input id="gateSlider" type="range" min="4" max="45" value="15" oninput="saveSettings()" />
+          <input id="gateSlider" type="range" min="4" max="45" value="15" aria-label="Microphone noise gate sensitivity" oninput="saveSettings()" />
         </div>
       </div>
     </div>
@@ -1079,9 +1088,14 @@ const state = {
 
 function toast() { return; }
 
-/* PWA Service Worker & Install Prompt */
+/* PWA Service Worker & Install Prompt (never register SW on localhost so local previews always stay live) */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').then((reg) => { reg.update().catch(() => {}); }).catch(() => {});
+  const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  if (isLocal) {
+    navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+  } else {
+    navigator.serviceWorker.register('./sw.js').then((reg) => { reg.update().catch(() => {}); }).catch(() => {});
+  }
 }
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -1737,6 +1751,8 @@ function updateMicBadge() {
   if (pauseBtn) pauseBtn.style.display = state.fileActive ? 'inline-flex' : 'none';
   if (stopBtn) stopBtn.style.display = state.fileActive ? 'inline-flex' : 'none';
   if (trackBtn) trackBtn.textContent = state.fileActive ? 'Change File' : 'Upload File';
+  const singBtn = document.getElementById('stageSingBtn');
+  if (singBtn) singBtn.textContent = state.micActive ? 'Stop singing' : 'Start singing';
 }
 
 /* Real CC0 Studio Tanpura Drone (falls back cleanly to synth while loading) */
@@ -2617,6 +2633,15 @@ function updateKPIs() {
   const rText = (state.rangeLowMidi !== null && state.rangeHighMidi !== null)
     ? `${absNoteName(state.rangeLowMidi)} – ${absNoteName(state.rangeHighMidi)}`
     : 'Not measured yet';
+  const hsb = document.getElementById('homeStreakBadge');
+  if (hsb) hsb.style.display = state.streak > 0 ? 'inline-flex' : 'none';
+  const wd = document.getElementById('weekDots');
+  if (wd) {
+    const filled = Math.min(7, state.streak || 0);
+    Array.from(wd.children).forEach((dot, i) => {
+      dot.style.background = i < filled ? 'var(--accent)' : 'var(--border)';
+    });
+  }
   document.getElementById('heroRangeText').textContent = rText;
   const hsr = document.getElementById('homeStatRange');
   if (hsr) hsr.textContent = rText === 'Not measured yet' ? 'Not measured' : rText;
@@ -2782,7 +2807,7 @@ function clearAllLocalData() {
     <div style="display:flex;justify-content:space-between;font-size:11px;color:#94A3B8;margin-bottom:4px;">
       <span>Frame Zoom</span><span id="devScaleVal" class="tabular">85%</span>
     </div>
-    <input type="range" id="devScaleSlider" min="50" max="100" value="85" oninput="updateDevScale(this.value)" />
+    <input type="range" id="devScaleSlider" min="50" max="100" value="85" aria-label="Preview frame zoom" oninput="updateDevScale(this.value)" />
   </div>
   <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
     <div style="font-size:11px;color:#94A3B8;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Pitch Cursor Mode</div>

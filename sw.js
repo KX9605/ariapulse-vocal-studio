@@ -1,4 +1,4 @@
-const CACHE = 'ariapulse-v56';
+const CACHE = 'ariapulse-v62';
 const ASSETS = ['./index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './audio/harmonium-c3.mp3', './audio/harmonium-c4.mp3', './audio/piano-c4.mp3', './audio/tanpura-e.mp3'];
 
 self.addEventListener('install', (e) => {
